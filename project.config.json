@@ -1,0 +1,9 @@
+{
+  "miniprogramRoot": "./",
+  "appid": "YOUR_APPID",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  }
+}

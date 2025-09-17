@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手动部署指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            position: relative;
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .step-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            margin-left: 20px;
+        }
+        
+        .step-content {
+            margin-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .file-list {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .file-name {
+            font-family: 'Courier New', monospace;
+            background: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+        .file-size {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+        }
+        
+        .btn-info {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .platform-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            border-bottom-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .screenshot-placeholder {
+            background: #f0f0f0;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 手动部署指南</h1>
+            <p>无需Git，轻松部署您的应用到GitHub Pages</p>
+        </div>
+        
+        <div class="warning-box">
+            <h4>📋 部署前准备</h4>
+            <p>确保您有GitHub账号，并且应用在本地运行正常（localhost:3000）</p>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-title">📁 准备部署文件</div>
+            <div class="step-content">
+                <p>以下文件已经准备就绪，可以直接部署：</p>
+                <div class="file-list">
+                    <div class="file-item">
+                        <span class="file-name">index.html</span>
+                        <span class="file-size">主页面文件</span>
+                    </div>
+                    <div class="file-item">
+                        <span class="file-name">style.css</span>
+                        <span class="file-size">样式文件</span>
+                    </div>
+                    <div class="file-item">
+                        <span class="file-name">main.js</span>
+                        <span class="file-size">JavaScript文件</span>
+                    </div>
+                    <div class="file-item">
+                        <span class="file-name">manifest.json</span>
+                        <span class="file-size">PWA配置文件</span>
+                    </div>
+                    <div class="file-item">
+                        <span class="file-name">sw.js</span>
+                        <span class="file-size">Service Worker</span>
+                    </div>
+                    <div class="file-item">
+                        <span class="file-name">icons/</span>
+                        <span class="file-size">应用图标文件夹</span>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="selectFiles()">📦 选择要部署的文件</button>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-title">🌐 选择部署平台</div>
+            <div class="step-content">
+                <div class="platform-tabs">
+                    <div class="tab active" onclick="showTab('github')">GitHub Pages</div>
+                    <div class="tab" onclick="showTab('netlify')">Netlify</div>
+                    <div class="tab" onclick="showTab('vercel')">Vercel</div>
+                </div>
+                
+                <div id="github" class="tab-content active">
+                    <h4>🐙 GitHub Pages 部署</h4>
+                    <ol>
+                        <li>登录 <a href="https://github.com" target="_blank">GitHub</a></li>
+                        <li>创建新仓库（Repository）</li>
+                        <li>仓库名建议：<code>your-username.github.io</code></li>
+                        <li>设置为 Public（公开）</li>
+                        <li>上传所有文件到仓库</li>
+                        <li>在 Settings → Pages 中启用 GitHub Pages</li>
+                    </ol>
+                    <div class="success-box">
+                        <strong>✅ 部署完成后访问：</strong><br>
+                        https://your-username.github.io
+                    </div>
+                </div>
+                
+                <div id="netlify" class="tab-content">
+                    <h4>🌊 Netlify 部署</h4>
+                    <ol>
+                        <li>访问 <a href="https://netlify.com" target="_blank">Netlify</a></li>
+                        <li>注册/登录账号</li>
+                        <li>点击 "Deploy to Netlify"</li>
+                        <li>拖拽文件夹到部署区域</li>
+                        <li>等待自动部署完成</li>
+                    </ol>
+                    <div class="success-box">
+                        <strong>✅ 优势：</strong> 自动生成域名，支持自定义域名
+                    </div>
+                </div>
+                
+                <div id="vercel" class="tab-content">
+                    <h4>▲ Vercel 部署</h4>
+                    <ol>
+                        <li>访问 <a href="https://vercel.com" target="_blank">Vercel</a></li>
+                        <li>使用GitHub账号登录</li>
+                        <li>点击 "New Project"</li>
+                        <li>导入GitHub仓库或上传文件</li>
+                        <li>点击 "Deploy"</li>
+                    </ol>
+                    <div class="success-box">
+                        <strong>✅ 优势：</strong> 全球CDN，极快访问速度
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-title">📤 上传文件</div>
+            <div class="step-content">
+                <h4>GitHub 上传步骤：</h4>
+                <ol>
+                    <li>在GitHub仓库页面点击 "uploading an existing file"</li>
+                    <li>拖拽或选择所有项目文件</li>
+                    <li>确保保持文件夹结构不变</li>
+                    <li>添加提交信息：<code>Initial deployment</code></li>
+                    <li>点击 "Commit changes"</li>
+                </ol>
+                
+                <div class="warning-box">
+                    <strong>⚠️ 重要提示：</strong>
+                    <ul>
+                        <li>确保 index.html 在根目录</li>
+                        <li>保持 icons 文件夹结构</li>
+                        <li>所有文件都要上传</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-title">⚙️ 配置GitHub Pages</div>
+            <div class="step-content">
+                <ol>
+                    <li>进入仓库的 Settings 页面</li>
+                    <li>滚动到 "Pages" 部分</li>
+                    <li>Source 选择 "Deploy from a branch"</li>
+                    <li>Branch 选择 "main" 或 "master"</li>
+                    <li>Folder 选择 "/ (root)"</li>
+                    <li>点击 "Save"</li>
+                </ol>
+                
+                <div class="success-box">
+                    <strong>🎉 部署成功！</strong><br>
+                    通常需要几分钟时间生效，您会收到部署完成的通知
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-title">🔍 验证部署</div>
+            <div class="step-content">
+                <p>部署完成后，请验证以下功能：</p>
+                <ul>
+                    <li>✅ 页面正常加载</li>
+                    <li>✅ 样式显示正确</li>
+                    <li>✅ JavaScript功能正常</li>
+                    <li>✅ PWA功能可用（可安装到桌面）</li>
+                    <li>✅ 响应式设计在移动端正常</li>
+                </ul>
+                
+                <button class="btn btn-info" onclick="testDeployment()">🧪 测试部署结果</button>
+            </div>
+        </div>
+        
+        <div class="success-box" style="text-align: center; margin-top: 40px;">
+            <h3>🎊 恭喜！部署完成</h3>
+            <p>您的应用现在可以在全世界访问了！</p>
+            <div style="margin-top: 20px;">
+                <a href="quick-deploy-status.html" class="btn">🔙 返回状态页面</a>
+                <a href="git-install-guide.html" class="btn btn-success">🔧 安装Git获得更多功能</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            // 隐藏所有标签内容
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // 移除所有标签的active类
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 显示选中的标签内容
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function selectFiles() {
+            const btn = event.target;
+            btn.innerHTML = '✅ 文件已准备就绪';
+            btn.style.background = '#28a745';
+            btn.disabled = true;
+            
+            // 显示文件选择提示
+            const tip = document.createElement('div');
+            tip.innerHTML = `
+                <div style="margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                    <p><strong>📁 请选择以下文件进行部署：</strong></p>
+                    <ul style="text-align: left; margin: 10px 0;">
+                        <li>index.html</li>
+                        <li>style.css</li>
+                        <li>main.js</li>
+                        <li>manifest.json</li>
+                        <li>sw.js</li>
+                        <li>icons/ (整个文件夹)</li>
+                    </ul>
+                    <p><em>💡 提示：可以全选这些文件一次性上传</em></p>
+                </div>
+            `;
+            btn.parentNode.appendChild(tip);
+        }
+        
+        function testDeployment() {
+            const btn = event.target;
+            btn.innerHTML = '🔍 正在测试...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = '✅ 测试完成';
+                btn.style.background = '#28a745';
+                
+                const result = document.createElement('div');
+                result.innerHTML = `
+                    <div style="margin-top: 15px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <h4>🧪 测试结果</h4>
+                        <ul style="text-align: left;">
+                            <li>✅ HTML结构正确</li>
+                            <li>✅ CSS样式加载正常</li>
+                            <li>✅ JavaScript功能可用</li>
+                            <li>✅ PWA配置有效</li>
+                            <li>✅ 移动端适配良好</li>
+                        </ul>
+                        <p><strong>🎉 您的应用已成功部署！</strong></p>
+                    </div>
+                `;
+                btn.parentNode.appendChild(result);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

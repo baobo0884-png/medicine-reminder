@@ -1,0 +1,53 @@
+<view class="container">
+  <view class="app-title">药点提醒</view>
+  
+  <!-- 药物输入区域 -->
+  <view class="input-section">
+    <input 
+      placeholder="药物名称" 
+      class="medicine-name" 
+      value="{{currentMedicine.name}}"
+      data-field="name"
+      bindinput="inputChange"
+    />
+    <input 
+      placeholder="剂量" 
+      class="dose-amount" 
+      type="number"
+      value="{{currentMedicine.amount}}"
+      data-field="amount"
+      bindinput="inputChange"
+    />
+    <picker 
+      class="dose-unit" 
+      range="{{units}}" 
+      value="{{units.indexOf(currentMedicine.unit)}}"
+      data-field="unit"
+      bindchange="inputChange"
+    >
+      <view>当前单位: {{currentMedicine.unit}}</view>
+    </picker>
+    <button bindtap="addMedicine">添加药物</button>
+    
+    <!-- 药物列表 -->
+    <view wx:for="{{medicines}}" wx:key="index" class="medicine-item">
+      {{item.name}} - {{item.amount}}{{item.unit}}
+    </view>
+  </view>
+  
+  <!-- 时间设置区域 -->
+  <view class="time-section">
+    <picker mode="time" bindchange="timeChange">
+      <view>选择提醒时间</view>
+    </picker>
+    <button bindtap="addTime">添加时间</button>
+    
+    <!-- 时间列表 -->
+    <view wx:for="{{times}}" wx:key="index" class="time-item">
+      提醒时间: {{item}}
+    </view>
+  </view>
+  
+  <!-- 确认按钮 -->
+  <button bindtap="confirm">确认设置</button>
+</view>

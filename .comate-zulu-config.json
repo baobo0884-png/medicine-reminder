@@ -1,0 +1,33 @@
+{
+  "uuid": 1,
+  "type": "demo",
+  "title": "根据这个界面框架，制作一个吃药提醒APP，名称叫“药点”。功能包括药物名称（多个），分别的剂量（含有片、颗、包等单位），药品照片，提醒时间（可设置多个提醒时间），提示音，确认，添加，重置，显示已添加提醒等功能。",
+  "agent": {
+    "name": "Zulu",
+    "avatar": "zulu",
+    "agentId": 1,
+    "mcpServers": [],
+    "subAgentList": [
+      {
+        "mcpServers": [],
+        "name": "Zulu"
+      }
+    ]
+  },
+  "model": {
+    "modelId": "auto",
+    "requestType": "COMATE_DEFAULT_MODE",
+    "mode": "NORMAL"
+  },
+  "knowledgeList": [
+    {
+      "id": "139975",
+      "name": "微信截图_20250915184051.png",
+      "content": "https://comate.baidu.com/api/aidevops/autocomate/rest/autowork/v1/file/stream/139975?authorization=ODVkOTgwOWUtNmQ4NC00Yjk2LTk1OTAtZmZlZmJhMGIzZjQy",
+      "type": "IMAGE"
+    }
+  ],
+  "prompt": "根据这个界面框架，制作一个吃药提醒APP，名称叫“药点”。功能包括药物名称（多个），分别的剂量（含有片、颗、包等单位），药品照片，提醒时间（可设置多个提醒时间），提示音，确认，添加，重置，显示已添加提醒等功能。",
+  "displayQuery": "根据这个界面框架，制作一个吃药提醒APP，名称叫“药点”。功能包括药物名称（多个），分别的剂量（含有片、颗、包等单位），药品照片，提醒时间（可设置多个提醒时间），提示音，确认，添加，重置，显示已添加提醒等功能。",
+  "status": "done"
+}

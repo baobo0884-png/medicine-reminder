@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub上传文件清单 - 药点提醒助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .file-category {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .file-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .file-item.required {
+            border-left-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .file-item.optional {
+            border-left-color: #f39c12;
+            background: #fffbf0;
+        }
+
+        .file-item.exclude {
+            border-left-color: #95a5a6;
+            background: #f8f9fa;
+            opacity: 0.7;
+        }
+
+        .file-icon {
+            font-size: 1.2rem;
+            margin-right: 10px;
+            width: 25px;
+        }
+
+        .file-name {
+            font-weight: bold;
+            margin-right: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .file-description {
+            color: #666;
+            flex: 1;
+        }
+
+        .file-size {
+            font-size: 0.9rem;
+            color: #999;
+            margin-left: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .required {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .optional {
+            background: #f39c12;
+            color: white;
+        }
+
+        .exclude {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .summary-box {
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .command-box {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📁 GitHub上传文件清单</h1>
+            <p>药点提醒助手 - 完整部署文件指南</p>
+        </div>
+
+        <div class="card">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">核心文件</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">配置文件</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">发布页面</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">~2MB</div>
+                    <div class="stat-label">总大小</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="file-category">
+                <div class="category-title">🚀 核心应用文件（必须上传）</div>
+                <div class="file-list">
+                    <div class="file-item required">
+                        <div class="file-icon">🏠</div>
+                        <div class="file-name">index.html</div>
+                        <div class="file-description">主页面，应用入口</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">🎨</div>
+                        <div class="file-name">style.css</div>
+                        <div class="file-description">主样式文件</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">⚙️</div>
+                        <div class="file-name">app.js</div>
+                        <div class="file-description">主要业务逻辑</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">🔧</div>
+                        <div class="file-name">sw.js</div>
+                        <div class="file-description">Service Worker，PWA核心</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">📱</div>
+                        <div class="file-name">manifest.json</div>
+                        <div class="file-description">PWA配置文件</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="file-category">
+                <div class="category-title">📋 配置和部署文件</div>
+                <div class="file-list">
+                    <div class="file-item required">
+                        <div class="file-icon">📖</div>
+                        <div class="file-name">README.md</div>
+                        <div class="file-description">项目说明文档</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">🚫</div>
+                        <div class="file-name">.gitignore</div>
+                        <div class="file-description">Git忽略文件配置</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item required">
+                        <div class="file-icon">🔄</div>
+                        <div class="file-name">.github/workflows/deploy.yml</div>
+                        <div class="file-description">GitHub Actions自动部署</div>
+                        <div class="status-badge required">必须</div>
+                    </div>
+                    <div class="file-item optional">
+                        <div class="file-icon">📦</div>
+                        <div class="file-name">package.json</div>
+                        <div class="file-description">Node.js依赖配置</div>
+                        <div class="status-badge optional">可选</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="file-category">
+                <div class="category-title">🌐 发布和营销页面</div>
+                <div class="file-list">
+                    <div class="file-item optional">
+                        <div class="file-icon">🚀</div>
+                        <div class="file-name">publish-medicine-reminder.html</div>
+                        <div class="file-description">专业发布页面</div>
+                        <div class="status-badge optional">推荐</div>
+                    </div>
+                    <div class="file-item optional">
+                        <div class="file-icon">📱</div>
+                        <div class="file-name">medicine-reminder-store-kit.html</div>
+                        <div class="file-description">应用商店发布套件</div>
+                        <div class="status-badge optional">推荐</div>
+                    </div>
+                    <div class="file-item optional">
+                        <div class="file-icon">📚</div>
+                        <div class="file-name">user-manual.html</div>
+                        <div class="file-description">用户使用说明</div>
+                        <div class="status-badge optional">推荐</div>
+                    </div>
+                    <div class="file-item optional">
+                        <div class="file-icon">📋</div>
+                        <div class="file-name">github-pages-guide.html</div>
+                        <div class="file-description">GitHub Pages部署指南</div>
+                        <div class="status-badge optional">推荐</div>
+                    </div>
+                    <div class="file-item optional">
+                        <div class="file-icon">🔒</div>
+                        <div class="file-name">privacy_policy.html</div>
+                        <div class="file-description">隐私政策页面</div>
+                        <div class="status-badge optional">可选</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="file-category">
+                <div class="category-title">🚫 不需要上传的文件</div>
+                <div class="file-list">
+                    <div class="file-item exclude">
+                        <div class="file-icon">🧪</div>
+                        <div class="file-name">*test*.html</div>
+                        <div class="file-description">所有测试文件</div>
+                        <div class="status-badge exclude">排除</div>
+                    </div>
+                    <div class="file-item exclude">
+                        <div class="file-icon">🐛</div>
+                        <div class="file-name">debug*.html</div>
+                        <div class="file-description">调试文件</div>
+                        <div class="status-badge exclude">排除</div>
+                    </div>
+                    <div class="file-item exclude">
+                        <div class="file-icon">📱</div>
+                        <div class="file-name">android/</div>
+                        <div class="file-description">Android构建文件夹</div>
+                        <div class="status-badge exclude">排除</div>
+                    </div>
+                    <div class="file-item exclude">
+                        <div class="file-icon">⚙️</div>
+                        <div class="file-name">.vscode/</div>
+                        <div class="file-description">编辑器配置</div>
+                        <div class="status-badge exclude">排除</div>
+                    </div>
+                    <div class="file-item exclude">
+                        <div class="file-icon">📊</div>
+                        <div class="file-name">*status*.html</div>
+                        <div class="file-description">状态检查文件</div>
+                        <div class="status-badge exclude">排除</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 推荐上传策略</h2>
+            
+            <div class="summary-box">
+                <h3>💡 最小化部署（快速上线）</h3>
+                <p>只上传核心文件，适合快速测试：</p>
+                <div class="command-box">
+# 只上传这5个核心文件
+index.html
+style.css  
+app.js
+sw.js
+manifest.json
+                </div>
+            </div>
+
+            <div class="summary-box">
+                <h3>🌟 完整部署（推荐）</h3>
+                <p>上传所有必须文件 + 发布页面，提供完整体验：</p>
+                <div class="command-box">
+# 核心文件
+index.html, style.css, app.js, sw.js, manifest.json
+
+# 配置文件  
+README.md, .gitignore, .github/workflows/deploy.yml
+
+# 发布页面
+publish-medicine-reminder.html
+github-pages-guide.html
+user-manual.html
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <h3>⚠️ 注意事项</h3>
+                <ul>
+                    <li><strong>文件大小：</strong>GitHub单个文件限制100MB，仓库限制1GB</li>
+                    <li><strong>文件数量：</strong>建议不超过1000个文件</li>
+                    <li><strong>自动排除：</strong>.gitignore会自动排除不需要的文件</li>
+                    <li><strong>敏感信息：</strong>确保不包含密码、密钥等敏感信息</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🚀 一键上传命令</h2>
+            
+            <p>使用我们提供的脚本，自动选择合适的文件上传：</p>
+            
+            <div class="command-box">
+# Windows用户
+github-deploy.bat
+
+# 或者手动执行
+git add .
+git commit -m "药点提醒助手 - 完整版本"
+git push origin main
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="github-pages-guide.html" class="btn">📋 查看部署指南</a>
+                <a href="index.html" class="btn">🏠 返回主页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加文件选择功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileItems = document.querySelectorAll('.file-item');
+            
+            fileItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.style.transform = this.style.transform === 'scale(1.02)' ? 'scale(1)' : 'scale(1.02)';
+                });
+            });
+
+            // 统计信息更新
+            const requiredFiles = document.querySelectorAll('.file-item.required').length;
+            const optionalFiles = document.querySelectorAll('.file-item.optional').length;
+            const excludeFiles = document.querySelectorAll('.file-item.exclude').length;
+            
+            console.log(`文件统计: 必须${requiredFiles}个, 可选${optionalFiles}个, 排除${excludeFiles}个`);
+        });
+    </script>
+</body>
+</html>

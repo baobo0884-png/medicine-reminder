@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>权限说明 - 药点提醒</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .permission-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #4CAF50;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .permission-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .permission-card.critical {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .permission-card.important {
+            border-left-color: #ff9800;
+            background: #fff3e0;
+        }
+        .permission-card.optional {
+            border-left-color: #2196F3;
+            background: #e3f2fd;
+        }
+        .permission-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .permission-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        .permission-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+        .permission-level {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: auto;
+        }
+        .permission-level.critical {
+            background: #f44336;
+        }
+        .permission-level.important {
+            background: #ff9800;
+        }
+        .permission-level.optional {
+            background: #2196F3;
+        }
+        .permission-description {
+            margin: 15px 0;
+            color: #666;
+        }
+        .permission-usage {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .usage-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+        .usage-icon {
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+        .setup-steps {
+            background: #e8f5e8;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .step-number {
+            background: #4CAF50;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .btn {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+        .btn.secondary {
+            background: #2196F3;
+        }
+        .btn.secondary:hover {
+            background: #1976D2;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #f39c12;
+        }
+        .info-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .platform-tabs {
+            display: flex;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 应用权限说明</h1>
+        
+        <div class="info-box">
+            <h3>📱 为什么需要这些权限？</h3>
+            <p>药点提醒应用需要以下权限来确保您能及时收到用药提醒，保障您的健康安全。所有权限仅用于应用功能，绝不会收集或泄露您的个人信息。</p>
+        </div>
+
+        <h2>🔔 必需权限</h2>
+        
+        <div class="permission-card critical">
+            <div class="permission-header">
+                <span class="permission-icon">🔔</span>
+                <div class="permission-title">通知权限</div>
+                <span class="permission-level critical">必需</span>
+            </div>
+            <div class="permission-description">
+                允许应用发送推送通知，这是药点提醒的核心功能。
+            </div>
+            <div class="permission-usage">
+                <h4>用途说明：</h4>
+                <div class="usage-item">
+                    <span class="usage-icon">⏰</span>
+                    <span>按时发送用药提醒通知</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">💊</span>
+                    <span>显示药物名称和用量信息</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">🔄</span>
+                    <span>重复提醒未确认的用药</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="permission-card critical">
+            <div class="permission-header">
+                <span class="permission-icon">🔊</span>
+                <div class="permission-title">音频播放权限</div>
+                <span class="permission-level critical">必需</span>
+            </div>
+            <div class="permission-description">
+                允许应用播放提醒音效，确保您能听到用药提醒。
+            </div>
+            <div class="permission-usage">
+                <h4>用途说明：</h4>
+                <div class="usage-item">
+                    <span class="usage-icon">🎵</span>
+                    <span>播放用药提醒铃声</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">🔊</span>
+                    <span>支持自定义提醒音效</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">📢</span>
+                    <span>语音播报药物信息</span>
+                </div>
+            </div>
+        </div>
+
+        <h2>📸 重要权限</h2>
+
+        <div class="permission-card important">
+            <div class="permission-header">
+                <span class="permission-icon">📷</span>
+                <div class="permission-title">相机权限</div>
+                <span class="permission-level important">重要</span>
+            </div>
+            <div class="permission-description">
+                允许应用使用相机拍摄药物照片，帮助您更好地管理药物。
+            </div>
+            <div class="permission-usage">
+                <h4>用途说明：</h4>
+                <div class="usage-item">
+                    <span class="usage-icon">💊</span>
+                    <span>拍摄药物照片作为提醒</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">📋</span>
+                    <span>扫描药品说明书或处方</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">🏥</span>
+                    <span>记录医嘱或用药记录</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="permission-card important">
+            <div class="permission-header">
+                <span class="permission-icon">🖼️</span>
+                <div class="permission-title">相册访问权限</div>
+                <span class="permission-level important">重要</span>
+            </div>
+            <div class="permission-description">
+                允许应用访问相册中的图片，用于添加药物照片。
+            </div>
+            <div class="permission-usage">
+                <h4>用途说明：</h4>
+                <div class="usage-item">
+                    <span class="usage-icon">📱</span>
+                    <span>从相册选择药物照片</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">💾</span>
+                    <span>保存用药记录截图</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">📄</span>
+                    <span>导入医嘱或处方图片</span>
+                </div>
+            </div>
+        </div>
+
+        <h2>⚙️ 可选权限</h2>
+
+        <div class="permission-card optional">
+            <div class="permission-header">
+                <span class="permission-icon">🎤</span>
+                <div class="permission-title">麦克风权限</div>
+                <span class="permission-level optional">可选</span>
+            </div>
+            <div class="permission-description">
+                允许应用录制语音备注，方便您记录用药感受或医生建议。
+            </div>
+            <div class="permission-usage">
+                <h4>用途说明：</h4>
+                <div class="usage-item">
+                    <span class="usage-icon">🗣️</span>
+                    <span>录制语音用药备注</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">👨‍⚕️</span>
+                    <span>记录医生口头建议</span>
+                </div>
+                <div class="usage-item">
+                    <span class="usage-icon">📝</span>
+                    <span>语音输入药物信息</span>
+                </div>
+            </div>
+        </div>
+
+        <h2>📱 权限开通步骤</h2>
+
+        <div class="platform-tabs">
+            <div class="tab active" onclick="showTab('android')">Android 系统</div>
+            <div class="tab" onclick="showTab('ios')">iOS 系统</div>
+        </div>
+
+        <div id="android-content" class="tab-content active">
+            <div class="setup-steps">
+                <h3>🤖 Android 权限设置</h3>
+                
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong>安装应用后首次打开</strong><br>
+                        <small>系统会自动弹出权限请求对话框，请点击"允许"</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong>手动设置权限</strong><br>
+                        <small>设置 → 应用管理 → 药点提醒 → 权限管理</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <strong>开启通知权限</strong><br>
+                        <small>确保"通知"权限已开启，并允许显示在锁屏上</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div>
+                        <strong>设置电池优化</strong><br>
+                        <small>设置 → 电池 → 应用耗电管理 → 药点提醒 → 不限制</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ios-content" class="tab-content">
+            <div class="setup-steps">
+                <h3>🍎 iOS 权限设置</h3>
+                
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong>安装 PWA 应用</strong><br>
+                        <small>在 Safari 中打开应用，点击分享按钮 → 添加到主屏幕</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong>允许通知权限</strong><br>
+                        <small>首次使用时会弹出通知权限请求，请点击"允许"</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <strong>手动设置权限</strong><br>
+                        <small>设置 → 通知 → 药点提醒 → 开启允许通知</small>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div>
+                        <strong>设置通知样式</strong><br>
+                        <small>建议开启锁定屏幕、通知中心和横幅显示</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ 重要提醒</h3>
+            <ul>
+                <li><strong>通知权限是必需的</strong>：没有通知权限，应用无法发送用药提醒</li>
+                <li><strong>避免被系统清理</strong>：请将应用加入白名单，防止后台被清理</li>
+                <li><strong>定期检查权限</strong>：系统更新后可能需要重新授权</li>
+                <li><strong>测试提醒功能</strong>：设置完成后请测试提醒是否正常工作</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>🔒 隐私保护承诺</h3>
+            <p>我们承诺：</p>
+            <ul>
+                <li>所有权限仅用于应用功能，不会收集个人隐私信息</li>
+                <li>药物信息和照片仅存储在您的设备本地</li>
+                <li>不会向第三方分享您的任何数据</li>
+                <li>您可以随时在系统设置中撤销权限</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="install-guide.html" class="btn">📱 查看安装指南</a>
+            <a href="/" class="btn secondary">🏠 返回应用</a>
+            <a href="apk-status.html" class="btn secondary">📦 APK 构建状态</a>
+        </div>
+    </div>
+
+    <script>
+        function showTab(platform) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 移除所有标签的激活状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的标签内容
+            document.getElementById(platform + '-content').classList.add('active');
+            
+            // 激活选中的标签
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

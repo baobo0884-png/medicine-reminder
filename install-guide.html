@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药点提醒 - 安装指南</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        h2 {
+            color: #2196F3;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .step-number {
+            background: #4CAF50;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .platform {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .feature {
+            background: #f1f8e9;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #8bc34a;
+        }
+        .warning {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .btn {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+        .qr-section {
+            text-align: center;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 药点提醒 - 手机安装指南</h1>
+        
+        <div class="qr-section">
+            <h3>🔗 访问应用</h3>
+            <p>在手机浏览器中访问：<strong>http://localhost:3000</strong></p>
+            <p>（确保手机和电脑在同一WiFi网络下）</p>
+        </div>
+
+        <h2>📱 Android 手机安装步骤</h2>
+        <div class="platform">
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>打开 Chrome 浏览器</strong><br>
+                在手机上打开 Chrome 浏览器，访问应用地址
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>查看安装提示</strong><br>
+                浏览器地址栏会出现"添加到主屏幕"的图标，或者在菜单中找到"安装应用"选项
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>点击安装</strong><br>
+                点击"添加到主屏幕"或"安装"按钮
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>确认安装</strong><br>
+                在弹出的对话框中点击"安装"或"添加"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>完成安装</strong><br>
+                应用图标将出现在手机桌面上，可以像原生应用一样使用
+            </div>
+        </div>
+
+        <h2>🍎 iPhone 安装步骤</h2>
+        <div class="platform">
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>打开 Safari 浏览器</strong><br>
+                在 iPhone 上打开 Safari 浏览器，访问应用地址
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>打开分享菜单</strong><br>
+                点击底部的分享按钮（方框带向上箭头的图标）
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>添加到主屏幕</strong><br>
+                在分享菜单中找到并点击"添加到主屏幕"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>自定义名称</strong><br>
+                可以修改应用名称，然后点击"添加"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">5</span>
+                <strong>完成安装</strong><br>
+                应用图标将出现在 iPhone 桌面上
+            </div>
+        </div>
+
+        <h2>✨ PWA 应用特性</h2>
+        <div class="feature">
+            <strong>🔔 推送通知：</strong>即使应用未打开，也能收到服药提醒
+        </div>
+        <div class="feature">
+            <strong>📱 原生体验：</strong>全屏显示，无浏览器地址栏
+        </div>
+        <div class="feature">
+            <strong>⚡ 离线使用：</strong>无网络时也能正常使用基本功能
+        </div>
+        <div class="feature">
+            <strong>🔄 自动更新：</strong>应用会自动更新到最新版本
+        </div>
+        <div class="feature">
+            <strong>💾 数据同步：</strong>数据保存在本地，不会丢失
+        </div>
+
+        <h2>🔐 权限设置（重要）</h2>
+        <div class="warning">
+            <strong>⚠️ 安装后必须开通以下权限：</strong>
+            <ul>
+                <li><strong>🔔 通知权限</strong> - 必需，用于发送用药提醒</li>
+                <li><strong>🔊 音频权限</strong> - 必需，用于播放提醒铃声</li>
+                <li><strong>📷 相机权限</strong> - 可选，用于拍摄药物照片</li>
+                <li><strong>🖼️ 相册权限</strong> - 可选，用于选择药物图片</li>
+                <li><strong>🎤 麦克风权限</strong> - 可选，用于录制语音备注</li>
+            </ul>
+        </div>
+
+        <div class="platform">
+            <h3>📱 Android 权限开通步骤：</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>安装后首次打开应用</strong><br>
+                系统会自动弹出权限请求，请全部点击"允许"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>手动设置权限</strong><br>
+                设置 → 应用管理 → 药点提醒 → 权限管理 → 开启所需权限
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>设置电池优化</strong><br>
+                设置 → 电池 → 应用耗电管理 → 药点提醒 → 选择"不限制"
+            </div>
+        </div>
+
+        <div class="platform">
+            <h3>🍎 iOS 权限开通步骤：</h3>
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>允许通知权限</strong><br>
+                首次使用时会弹出通知权限请求，请点击"允许"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>手动设置权限</strong><br>
+                设置 → 通知 → 药点提醒 → 开启"允许通知"
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>设置通知样式</strong><br>
+                建议开启锁定屏幕、通知中心和横幅显示
+            </div>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ 安装注意事项：</strong>
+            <ul>
+                <li>iOS 需要 Safari 浏览器，Android 推荐使用 Chrome</li>
+                <li>确保手机和电脑在同一WiFi网络下</li>
+                <li>安装完成后请测试提醒功能是否正常</li>
+                <li>如遇问题，请查看详细权限说明</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/" class="btn">🏠 返回应用</a>
+            <a href="http://localhost:3000" class="btn">📱 立即安装</a>
+            <a href="permissions-guide.html" class="btn" style="background: #ff9800;">🔐 详细权限说明</a>
+        </div>
+    </div>
+</body>
+</html>

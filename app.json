@@ -1,0 +1,9 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "药点提醒",
+    "navigationBarBackgroundColor": "#ffffff"
+  }
+}

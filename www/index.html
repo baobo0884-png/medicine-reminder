@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药点提醒助手</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxNiIgeT0iMTYiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xNy41IDEyYzAtLjgzLS42Ny0xLjUtMS41LTEuNXMtMS41LjY3LTEuNSAxLjUuNjcgMS41IDEuNSAxLjUgMS41LS42NyAxLjUtMS41ek0xNiA2SDhWNGMwLTEuMTEuODktMiAyLTJoNGMxLjExIDAgMiAuODkgMiAydjJ6bTQgMmgtMnYtLjVjMC0xLjM4LTEuMTItMi41LTIuNS0yLjVoLTdjLTEuMzggMC0yLjUgMS4xMi0yLjUgMi41VjhoLTJjLTEuMTEgMC0yIC44OS0yIDJ2MTBjMCAxLjExLjg5IDIgMiAyaDE2YzEuMTEgMCAyLS44OSAyLTJWMTBjMC0xLjExLS44OS0yLTItMnoiLz4KPC9zdmc+Cjwvc3ZnPgo=">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">💊</div>
+                    <h1 class="logo-text">药点提醒助手</h1>
+                </div>
+                <div class="header-stats">
+                    <span id="reminderStats" class="stats-text">共 0 个提醒</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 权限检查提示 -->
+        <div id="permissionAlert" class="permission-alert" style="display: none;">
+            <div class="permission-content">
+                <div class="permission-info">
+                    <h3>需要开通权限</h3>
+                    <p>为了确保您能及时收到用药提醒，请开通以下权限：</p>
+                    <div class="permission-list">
+                        <div class="permission-item">
+                            <span class="permission-status" id="notificationStatus">❌</span>
+                            <span>通知权限（必需）</span>
+                        </div>
+                        <div class="permission-item">
+                            <span class="permission-status" id="audioStatus">❌</span>
+                            <span>音频播放权限（必需）</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="permission-actions">
+                    <button id="requestPermissionsBtn" class="btn btn-primary">开通权限</button>
+                    <button id="permissionGuideBtn" class="btn btn-outline">查看详细说明</button>
+                    <button id="dismissPermissionBtn" class="btn btn-text">稍后提醒</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要内容 -->
+        <main class="main">
+            <!-- 多药品管理工具栏 -->
+            <section class="toolbar-section">
+                <div class="toolbar">
+                    <button id="addMedicineBtn" class="btn btn-primary">
+                        <span class="icon">➕</span>
+                        添加药品
+                    </button>
+                    <button id="batchSetTimeBtn" class="btn btn-secondary">
+                        <span class="icon">⏰</span>
+                        批量设置时间
+                    </button>
+                    <button id="soundSettingsBtn" class="btn btn-outline">
+                        <span class="icon">⚙️</span>
+                        提示音设置
+                    </button>
+
+                    <button id="feedbackBtn" class="btn btn-outline">
+                        <span class="icon">💬</span>
+                        用户反馈
+                    </button>
+                </div>
+            </section>
+
+            <!-- 添加提醒表单 -->
+            <section class="add-reminder-section" id="addReminderSection" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">添加药点提醒</h2>
+                </div>
+                
+                <form id="reminderForm" class="reminder-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="medicineName" class="form-label">药品名称</label>
+                            <input type="text" id="medicineName" class="form-input" placeholder="请输入药品名称" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dosage" class="form-label">剂量</label>
+                            <input type="number" id="dosage" class="form-input" placeholder="1" min="0.1" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="unit" class="form-label">单位</label>
+                            <select id="unit" class="form-input" required>
+                                <option value="">选择单位</option>
+                                <option value="片">片</option>
+                                <option value="颗">颗</option>
+                                <option value="粒">粒</option>
+                                <option value="包">包</option>
+                                <option value="袋">袋</option>
+                                <option value="毫升">毫升(ml)</option>
+                                <option value="毫克">毫克(mg)</option>
+                                <option value="克">克(g)</option>
+                                <option value="瓶">瓶</option>
+                                <option value="支">支</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="frequency" class="form-label">每日次数</label>
+                            <select id="frequency" class="form-input" required>
+                                <option value="1">每日1次</option>
+                                <option value="2">每日2次</option>
+                                <option value="3" selected>每日3次</option>
+                                <option value="4">每日4次</option>
+                                <option value="5">每日5次</option>
+                                <option value="6">每日6次</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">服药时间</label>
+                        <div id="timeInputs" class="time-inputs">
+                            <!-- 时间输入框将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes" class="form-label">备注（可选）</label>
+                        <textarea id="notes" class="form-input" placeholder="如：饭前服用、注意事项等" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">添加提醒</button>
+                        <button type="button" id="cancelAddBtn" class="btn btn-secondary">取消</button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;">取消编辑</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 提醒列表 -->
+            <section class="reminders-section">
+                <div class="section-header">
+                    <h2 class="section-title">我的提醒</h2>
+                </div>
+                
+                <div id="remindersList" class="reminders-list">
+                    <!-- 提醒列表将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认添加模态框 -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">确认添加提醒</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">请确认以下提醒信息：</p>
+                <div id="confirmInfo" class="confirm-info">
+                    <!-- 确认信息将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelAdd" class="btn btn-secondary">取消</button>
+                <button id="confirmAdd" class="btn btn-primary">确认添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">确认删除</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">确定要删除提醒 "<span id="deleteReminderName"></span>" 吗？</p>
+                <p class="modal-warning">此操作无法撤销。</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelDelete" class="btn btn-secondary">取消</button>
+                <button id="confirmDelete" class="btn btn-danger">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量设置时间模态框 -->
+    <div id="batchTimeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">批量设置服药时间</h3>
+            </div>
+            <div class="modal-body">
+                <div class="batch-time-settings">
+                    <div class="medicine-selection">
+                        <h4>选择要设置的药品：</h4>
+                        <div id="medicineCheckboxes" class="medicine-checkboxes">
+                            <!-- 动态生成药品复选框 -->
+                        </div>
+                    </div>
+                    
+                    <div class="time-settings">
+                        <h4>设置服药时间：</h4>
+                        <div class="time-preset-buttons">
+                            <button type="button" class="btn btn-outline preset-btn" data-preset="morning">早晨 (08:00)</button>
+                            <button type="button" class="btn btn-outline preset-btn" data-preset="noon">中午 (12:00)</button>
+                            <button type="button" class="btn btn-outline preset-btn" data-preset="evening">晚上 (18:00)</button>
+                            <button type="button" class="btn btn-outline preset-btn" data-preset="night">睡前 (22:00)</button>
+                        </div>
+                        
+                        <div class="custom-times">
+                            <label>自定义时间：</label>
+                            <div id="batchTimeInputs" class="batch-time-inputs">
+                                <input type="time" class="batch-time-input" value="08:00">
+                            </div>
+                            <button type="button" id="addTimeSlotBtn" class="btn btn-outline btn-sm">+ 添加时间段</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="applyBatchTimeBtn" class="btn btn-primary">应用设置</button>
+                <button id="cancelBatchTimeBtn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示音设置模态框 -->
+    <div id="soundSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">提示音设置</h3>
+            </div>
+            <div class="modal-body">
+                <div class="sound-settings">
+                    <div class="setting-group">
+                        <h4>选择提示音类型：</h4>
+                        <div class="sound-options">
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="enhanced" checked>
+                                <span class="option-content">
+                                    <span class="option-title">🎵 增强版提示音</span>
+                                    <span class="option-description">悦耳的和弦序列，音质优美</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="enhanced">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="classic">
+                                <span class="option-content">
+                                    <span class="option-title">🔔 经典提示音</span>
+                                    <span class="option-description">简单清脆的提示音</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="classic">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="gentle">
+                                <span class="option-content">
+                                    <span class="option-title">🌸 温和提示音</span>
+                                    <span class="option-description">柔和舒缓的低频音调</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="gentle">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="urgent">
+                                <span class="option-content">
+                                    <span class="option-title">⚡ 紧急提示音</span>
+                                    <span class="option-description">急促的高频警示音</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="urgent">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="melody">
+                                <span class="option-content">
+                                    <span class="option-title">🎶 旋律提示音</span>
+                                    <span class="option-description">简短的旋律片段</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="melody">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="recorded">
+                                <span class="option-content">
+                                    <span class="option-title">🎙️ 录音提示音</span>
+                                    <span class="option-description">录制自定义语音提示</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="recorded">试听</button>
+                            </label>
+                            
+                            <label class="sound-option">
+                                <input type="radio" name="soundType" value="local">
+                                <span class="option-content">
+                                    <span class="option-title">📁 本地音频</span>
+                                    <span class="option-description">上传本地音频文件</span>
+                                </span>
+                                <button type="button" class="btn btn-outline btn-sm preview-btn" data-sound="local">试听</button>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 录音功能区域 -->
+                    <div class="setting-group" id="recordingSection" style="display: none;">
+                        <h4>录音功能：</h4>
+                        <div class="recording-controls">
+                            <button type="button" id="startRecordBtn" class="btn btn-primary">
+                                <span class="icon">🎙️</span>
+                                开始录音
+                            </button>
+                            <button type="button" id="stopRecordBtn" class="btn btn-danger" style="display: none;">
+                                <span class="icon">⏹️</span>
+                                停止录音
+                            </button>
+                            <button type="button" id="playRecordBtn" class="btn btn-outline" style="display: none;">
+                                <span class="icon">▶️</span>
+                                播放录音
+                            </button>
+                            <button type="button" id="deleteRecordBtn" class="btn btn-outline" style="display: none;">
+                                <span class="icon">🗑️</span>
+                                删除录音
+                            </button>
+                        </div>
+                        <div class="recording-status">
+                            <span id="recordingTime">00:00</span>
+                            <div class="recording-indicator" id="recordingIndicator" style="display: none;">
+                                <span class="recording-dot"></span>
+                                录音中...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 本地音频上传区域 -->
+                    <div class="setting-group" id="localAudioSection" style="display: none;">
+                        <h4>本地音频文件：</h4>
+                        <div class="file-upload-area">
+                            <input type="file" id="audioFileInput" accept="audio/*" style="display: none;">
+                            <div class="upload-zone" id="uploadZone">
+                                <div class="upload-content">
+                                    <span class="upload-icon">📁</span>
+                                    <p>点击选择音频文件或拖拽文件到此处</p>
+                                    <p class="upload-hint">支持 MP3, WAV, OGG 等格式</p>
+                                </div>
+                            </div>
+                            <div class="uploaded-file-info" id="uploadedFileInfo" style="display: none;">
+                                <span class="file-name" id="fileName"></span>
+                                <button type="button" id="removeFileBtn" class="btn btn-outline btn-sm">移除</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h4>音量设置：</h4>
+                        <div class="volume-control">
+                            <label for="volumeSlider">音量：</label>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="70" class="volume-slider">
+                            <span id="volumeValue">70%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h4>重复设置：</h4>
+                        <div class="repeat-control">
+                            <label for="repeatCount">重复次数：</label>
+                            <select id="repeatCount" class="form-input">
+                                <option value="1">1次</option>
+                                <option value="2" selected>2次</option>
+                                <option value="3">3次</option>
+                                <option value="5">5次</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveSoundSettingsBtn" class="btn btn-primary">保存设置</button>
+                <button id="cancelSoundSettingsBtn" class="btn btn-secondary">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户反馈模态框 -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">用户反馈</h3>
+            </div>
+            <div class="modal-body">
+                <div class="feedback-form">
+                    <div class="form-group">
+                        <label for="feedbackType" class="form-label">反馈类型</label>
+                        <select id="feedbackType" class="form-input" required>
+                            <option value="">请选择反馈类型</option>
+                            <option value="bug">问题反馈</option>
+                            <option value="feature">功能建议</option>
+                            <option value="improvement">改进建议</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedbackTitle" class="form-label">标题</label>
+                        <input type="text" id="feedbackTitle" class="form-input" placeholder="请简要描述您的问题或建议" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedbackContent" class="form-label">详细描述</label>
+                        <textarea id="feedbackContent" class="form-input feedback-textarea" placeholder="请详细描述您遇到的问题或建议，包括具体的操作步骤、期望的结果等" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedbackContact" class="form-label">联系方式（可选）</label>
+                        <input type="text" id="feedbackContact" class="form-input" placeholder="邮箱或其他联系方式，方便我们回复您">
+                    </div>
+                    
+                    <div class="feedback-tips">
+                        <div class="tips-header">💡 反馈小贴士：</div>
+                        <ul class="tips-list">
+                            <li>详细描述问题有助于我们更快定位和解决</li>
+                            <li>如果是功能建议，请说明使用场景</li>
+                            <li>我们会认真对待每一条反馈</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="submitFeedbackBtn" class="btn btn-primary">提交反馈</button>
+                <button id="cancelFeedbackBtn" class="btn btn-secondary">取消</button>
+                <button id="viewFeedbackHistoryBtn" class="btn btn-outline">查看历史反馈</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 反馈历史模态框 -->
+    <div id="feedbackHistoryModal" class="modal">
+        <div class="modal-content feedback-history-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">反馈历史</h3>
+            </div>
+            <div class="modal-body">
+                <div id="feedbackHistoryList" class="feedback-history-list">
+                    <!-- 反馈历史将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeFeedbackHistoryBtn" class="btn btn-secondary">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    }, function(err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

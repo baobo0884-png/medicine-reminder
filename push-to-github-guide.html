@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>推送代码到GitHub - 详细指南</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            position: relative;
+        }
+        .step-number {
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #007bff;
+            padding-left: 20px;
+        }
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            border: 1px solid #4a5568;
+        }
+        .code-comment {
+            color: #68d391;
+            font-style: italic;
+        }
+        .highlight {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        .checklist {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .checklist ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .checklist li {
+            margin: 8px 0;
+        }
+        .command-box {
+            background: #f1f3f4;
+            border: 2px solid #007bff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .command-box h4 {
+            margin-top: 0;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 推送代码到GitHub - 完整指南</h1>
+        
+        <div class="success">
+            <strong>✅ 当前状态：</strong> 本地Git仓库已准备就绪，5个核心文件已提交
+        </div>
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>创建GitHub仓库（如果还没有）</h3>
+            <p>如果您还没有创建GitHub仓库，请先完成这一步：</p>
+            <ol>
+                <li>访问 <a href="https://github.com/new" target="_blank">https://github.com/new</a></li>
+                <li>仓库名称：<code>medicine-reminder</code></li>
+                <li>设置为 <strong>Public</strong></li>
+                <li>不勾选任何初始化选项</li>
+                <li>点击 <strong>Create repository</strong></li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>获取仓库URL</h3>
+            <p>创建仓库后，GitHub会显示仓库URL，格式如下：</p>
+            <div class="code">
+https://github.com/[你的用户名]/medicine-reminder.git
+            </div>
+            <p><strong>示例：</strong></p>
+            <div class="code">
+https://github.com/john123/medicine-reminder.git
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>添加远程仓库</h3>
+            <p>在终端中运行以下命令，将GitHub仓库添加为远程仓库：</p>
+            
+            <div class="command-box">
+                <h4>📋 复制并运行此命令：</h4>
+                <div class="code">
+git remote add origin [替换为你的仓库URL]
+                </div>
+            </div>
+            
+            <p><strong>具体示例：</strong></p>
+            <div class="code">
+git remote add origin https://github.com/john123/medicine-reminder.git
+            </div>
+            
+            <div class="highlight">
+                <strong>💡 提示：</strong> 将 <code>[替换为你的仓库URL]</code> 替换为你实际的GitHub仓库URL
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4</div>
+            <h3>设置主分支</h3>
+            <p>将当前分支重命名为 <code>main</code>（GitHub的默认分支名）：</p>
+            
+            <div class="command-box">
+                <h4>📋 运行此命令：</h4>
+                <div class="code">
+git branch -M main
+                </div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">5</div>
+            <h3>推送代码到GitHub</h3>
+            <p>将本地代码推送到GitHub仓库：</p>
+            
+            <div class="command-box">
+                <h4>📋 运行此命令：</h4>
+                <div class="code">
+git push -u origin main
+                </div>
+            </div>
+            
+            <div class="warning">
+                <strong>⚠️ 首次推送可能需要登录：</strong>
+                <ul>
+                    <li>用户名：你的GitHub用户名</li>
+                    <li>密码：使用Personal Access Token（不是GitHub密码）</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">6</div>
+            <h3>验证推送成功</h3>
+            <p>推送成功后，你会看到类似的输出：</p>
+            <div class="code">
+<span class="code-comment"># 推送成功的示例输出</span><br>
+Enumerating objects: 8, done.<br>
+Counting objects: 100% (8/8), done.<br>
+Delta compression using up to 8 threads<br>
+Compressing objects: 100% (7/7), done.<br>
+Writing objects: 100% (8/8), 15.23 KiB | 15.23 MiB/s, done.<br>
+Total 8 (delta 0), reused 0 (delta 0), pack-reused 0<br>
+To https://github.com/yourusername/medicine-reminder.git<br>
+ * [new branch]      main -> main<br>
+Branch 'main' set up to track remote branch 'main' from 'origin'.
+            </div>
+        </div>
+
+        <div class="highlight">
+            <h3>🎯 完整命令序列</h3>
+            <p>如果您想一次性执行所有命令，可以按顺序运行：</p>
+            <div class="code">
+<span class="code-comment"># 1. 添加远程仓库（替换URL）</span><br>
+git remote add origin https://github.com/[你的用户名]/medicine-reminder.git<br><br>
+<span class="code-comment"># 2. 设置主分支</span><br>
+git branch -M main<br><br>
+<span class="code-comment"># 3. 推送代码</span><br>
+git push -u origin main
+            </div>
+        </div>
+
+        <div class="error">
+            <h3>❌ 常见错误及解决方案</h3>
+            
+            <p><strong>错误1：remote origin already exists</strong></p>
+            <p>解决：先删除现有远程仓库，再重新添加</p>
+            <div class="code">
+git remote remove origin<br>
+git remote add origin [你的仓库URL]
+            </div>
+            
+            <p><strong>错误2：Authentication failed</strong></p>
+            <p>解决：使用Personal Access Token而不是密码</p>
+            <ul>
+                <li>GitHub Settings → Developer settings → Personal access tokens</li>
+                <li>生成新token，选择repo权限</li>
+                <li>使用token作为密码</li>
+            </ul>
+            
+            <p><strong>错误3：Permission denied</strong></p>
+            <p>解决：检查仓库URL是否正确，确保有推送权限</p>
+        </div>
+
+        <div class="success">
+            <h3>🎉 推送成功后</h3>
+            <p>代码推送成功后，您可以：</p>
+            <ul>
+                <li>✅ 在GitHub仓库页面看到您的文件</li>
+                <li>✅ 继续配置GitHub Pages</li>
+                <li>✅ 与他人分享您的代码</li>
+                <li>✅ 设置自动部署</li>
+            </ul>
+        </div>
+
+        <div class="checklist">
+            <h3>📋 推送前检查清单</h3>
+            <ul>
+                <li>✅ GitHub仓库已创建</li>
+                <li>✅ 仓库URL已复制</li>
+                <li>✅ 本地代码已提交</li>
+                <li>✅ 网络连接正常</li>
+                <li>✅ GitHub账号可以正常登录</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="https://github.com/new" class="btn btn-success" target="_blank">🚀 创建GitHub仓库</a>
+            <a href="github-pages-setup.html" class="btn">📖 查看Pages部署指南</a>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+            <h4>🤝 需要帮助？</h4>
+            <p>如果在推送过程中遇到问题，请检查上面的常见错误解决方案，或者确保GitHub仓库设置正确。</p>
+        </div>
+    </div>
+</body>
+</html>

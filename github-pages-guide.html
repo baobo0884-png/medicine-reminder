@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5分钟免费上线 - GitHub Pages 部署指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .guide-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-left: 4px solid #4CAF50;
+            background: #f8f9fa;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .step-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .step-content {
+            color: #555;
+            margin-left: 45px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+
+        .success-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 2rem;
+            color: #4CAF50;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .guide-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 5分钟免费上线</h1>
+            <p>药点提醒助手 - GitHub Pages 部署指南</p>
+        </div>
+
+        <div class="guide-card">
+            <div class="timer">⏱️ 预计用时：5分钟</div>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🆓</div>
+                    <h3>完全免费</h3>
+                    <p>GitHub Pages 永久免费托管</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🌐</div>
+                    <h3>全球访问</h3>
+                    <p>CDN加速，全球快速访问</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📱</div>
+                    <h3>PWA支持</h3>
+                    <p>可安装到手机桌面</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔒</div>
+                    <h3>HTTPS安全</h3>
+                    <p>自动启用HTTPS加密</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-card">
+            <h2>📋 部署步骤</h2>
+            
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    创建GitHub仓库
+                </div>
+                <div class="step-content">
+                    <p><strong>方法一：在GitHub网站创建</strong></p>
+                    <ol>
+                        <li>访问 <a href="https://github.com" target="_blank">GitHub.com</a></li>
+                        <li>点击右上角 "+" → "New repository"</li>
+                        <li>仓库名称：<code>medicine-reminder</code>（或其他名称）</li>
+                        <li>设置为 Public（公开）</li>
+                        <li>点击 "Create repository"</li>
+                    </ol>
+                    
+                    <div class="highlight">
+                        💡 <strong>提示：</strong>仓库名称将成为您的网址一部分：<br>
+                        <code>https://用户名.github.io/仓库名称</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    上传代码到GitHub
+                </div>
+                <div class="step-content">
+                    <p><strong>方法一：使用一键部署脚本（推荐）</strong></p>
+                    <ol>
+                        <li>双击运行 <code>github-deploy.bat</code></li>
+                        <li>按提示输入GitHub仓库地址</li>
+                        <li>等待自动上传完成</li>
+                    </ol>
+                    
+                    <p><strong>方法二：手动命令行操作</strong></p>
+                    <div class="code-block">
+git init<br>
+git add .<br>
+git commit -m "药点提醒助手 - 初始版本"<br>
+git remote add origin https://github.com/用户名/medicine-reminder.git<br>
+git branch -M main<br>
+git push -u origin main
+                    </div>
+                    
+                    <div class="warning-box">
+                        ⚠️ <strong>注意：</strong>请将 "用户名" 和 "medicine-reminder" 替换为您的实际GitHub用户名和仓库名称
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    启用GitHub Pages
+                </div>
+                <div class="step-content">
+                    <ol>
+                        <li>在GitHub仓库页面，点击 <strong>Settings</strong>（设置）</li>
+                        <li>在左侧菜单中找到 <strong>Pages</strong></li>
+                        <li>在 "Source" 部分：
+                            <ul>
+                                <li>选择 "Deploy from a branch"</li>
+                                <li>Branch 选择 "main"</li>
+                                <li>文件夹选择 "/ (root)"</li>
+                            </ul>
+                        </li>
+                        <li>点击 <strong>Save</strong>（保存）</li>
+                    </ol>
+                    
+                    <div class="success-box">
+                        ✅ <strong>成功！</strong>GitHub会显示您的网站地址：<br>
+                        <code>https://用户名.github.io/仓库名称</code>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">4</span>
+                    访问和分享应用
+                </div>
+                <div class="step-content">
+                    <p><strong>等待1-2分钟后：</strong></p>
+                    <ol>
+                        <li>访问您的网站：<code>https://用户名.github.io/仓库名称</code></li>
+                        <li>测试所有功能是否正常</li>
+                        <li>分享链接给需要的用户</li>
+                    </ol>
+                    
+                    <p><strong>用户安装PWA应用：</strong></p>
+                    <ol>
+                        <li>用手机浏览器打开您的网站</li>
+                        <li>点击浏览器菜单中的"添加到主屏幕"</li>
+                        <li>确认安装，即可像原生应用一样使用</li>
+                    </ol>
+                    
+                    <div class="highlight">
+                        🎉 <strong>恭喜！</strong>您的药点提醒助手已成功上线，用户可以：
+                        <ul>
+                            <li>直接在浏览器中使用</li>
+                            <li>安装到手机桌面</li>
+                            <li>离线使用（PWA功能）</li>
+                            <li>接收推送通知</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-card">
+            <h2>🔧 常见问题解决</h2>
+            
+            <div class="step">
+                <div class="step-title">❓ 网站显示404错误</div>
+                <div class="step-content">
+                    <p><strong>可能原因和解决方案：</strong></p>
+                    <ul>
+                        <li>等待1-5分钟，GitHub Pages需要时间部署</li>
+                        <li>检查仓库是否设置为Public（公开）</li>
+                        <li>确认Pages设置中选择了正确的分支（main）</li>
+                        <li>检查是否有index.html文件在根目录</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">❓ 推送代码失败</div>
+                <div class="step-content">
+                    <p><strong>可能原因和解决方案：</strong></p>
+                    <ul>
+                        <li>检查GitHub仓库地址是否正确</li>
+                        <li>确保已登录GitHub账户</li>
+                        <li>检查网络连接</li>
+                        <li>尝试使用GitHub Desktop图形界面工具</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">❓ PWA安装失败</div>
+                <div class="step-content">
+                    <p><strong>可能原因和解决方案：</strong></p>
+                    <ul>
+                        <li>确保使用HTTPS访问（GitHub Pages自动提供）</li>
+                        <li>检查manifest.json文件是否存在</li>
+                        <li>尝试不同的浏览器（Chrome、Safari、Firefox）</li>
+                        <li>清除浏览器缓存后重试</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="guide-card">
+            <h2>🎯 下一步优化</h2>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🔗</div>
+                    <h3>自定义域名</h3>
+                    <p>绑定您自己的域名</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>访问统计</h3>
+                    <p>添加Google Analytics</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🔄</div>
+                    <h3>自动部署</h3>
+                    <p>代码更新自动发布</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🌍</div>
+                    <h3>多平台发布</h3>
+                    <p>同时发布到多个平台</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="index.html" class="btn">🏠 返回主页</a>
+                <a href="publish-medicine-reminder.html" class="btn btn-secondary">📱 查看发布页面</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 步骤点击展开/收起效果
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.addEventListener('click', function() {
+                    this.style.transform = this.style.transform === 'scale(1.02)' ? 'scale(1)' : 'scale(1.02)';
+                });
+            });
+
+            // 复制代码功能
+            const codeBlocks = document.querySelectorAll('.code-block');
+            codeBlocks.forEach(block => {
+                block.addEventListener('click', function() {
+                    navigator.clipboard.writeText(this.textContent).then(() => {
+                        const originalBg = this.style.backgroundColor;
+                        this.style.backgroundColor = '#28a745';
+                        setTimeout(() => {
+                            this.style.backgroundColor = originalBg;
+                        }, 500);
+                    });
+                });
+                
+                // 添加提示
+                block.title = '点击复制代码';
+                block.style.cursor = 'pointer';
+            });
+        });
+    </script>
+</body>
+</html>
