@@ -83,6 +83,10 @@
                         <span class="icon">🔊</span>
                         测试音频
                     </button>
+                    <button id="installPWABtn" class="btn btn-success" style="display: none;">
+                        <span class="icon">📱</span>
+                        安装应用
+                    </button>
                 </div>
             </section>
 
@@ -436,12 +440,21 @@
                         <input type="text" id="feedbackContact" class="form-input" placeholder="邮箱或其他联系方式，方便我们回复您">
                     </div>
                     
+                    <!-- 反馈状态提示 -->
+                    <div id="feedbackStatus" class="feedback-status" style="display: none;">
+                        <div class="status-content">
+                            <span class="status-icon"></span>
+                            <span class="status-text"></span>
+                        </div>
+                    </div>
+                    
                     <div class="feedback-tips">
                         <div class="tips-header">💡 反馈小贴士：</div>
                         <ul class="tips-list">
                             <li>详细描述问题有助于我们更快定位和解决</li>
                             <li>如果是功能建议，请说明使用场景</li>
                             <li>我们会认真对待每一条反馈</li>
+                            <li>反馈将自动同步到服务器，离线时会保存到本地</li>
                         </ul>
                     </div>
                 </div>
@@ -471,21 +484,60 @@
         </div>
     </div>
 
-    <!-- 通知兼容性管理器 -->
+    <!-- 通知兼容性脚本 -->
     <script src="notification-compatibility.js"></script>
+    <!-- PWA权限管理脚本 -->
+    <script src="pwa-permissions.js"></script>
+    <!-- 离线数据管理脚本 -->
+    <script src="offline-manager.js"></script>
     <!-- 主应用脚本 -->
     <script src="app.js"></script>
     <script>
-        // 注册 Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('/sw.js')
                     .then(function(registration) {
                         console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                        
+                        // 检查更新
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // 显示更新提示
+                                    showUpdateNotification();
+                                }
+                            });
+                        });
                     }, function(err) {
                         console.log('ServiceWorker registration failed: ', err);
                     });
             });
+        }
+        
+        // 显示更新通知
+        function showUpdateNotification() {
+            const updateBanner = document.createElement('div');
+            updateBanner.className = 'update-banner';
+            updateBanner.innerHTML = `
+                <div class="update-content">
+                    <span>🎉 应用已更新，点击刷新获取最新功能</span>
+                    <button onclick="window.location.reload()" class="btn btn-sm btn-primary">刷新</button>
+                    <button onclick="this.parentElement.parentElement.remove()" class="btn btn-sm btn-outline">稍后</button>
+                </div>
+            `;
+            updateBanner.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                background: #4CAF50;
+                color: white;
+                padding: 12px;
+                z-index: 10000;
+                text-align: center;
+            `;
+            document.body.insertBefore(updateBanner, document.body.firstChild);
         }
     </script>
 </body>

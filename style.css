@@ -1430,6 +1430,243 @@ body {
 
 
 
+/* PWA权限管理样式 */
+.permission-alert {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #ff9800;
+}
+
+.permission-content {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.permission-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.permission-text h3 {
+    margin: 0 0 8px 0;
+    color: #333;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.permission-text p {
+    margin: 0 0 16px 0;
+    color: #666;
+    line-height: 1.5;
+}
+
+.permission-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.permission-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.permission-item > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.permission-status {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.compatibility-info {
+    color: #888;
+    font-size: 12px;
+    margin-left: 28px;
+}
+
+.permission-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* PWA安装提示 */
+.install-prompt {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    display: none;
+}
+
+.install-prompt.show {
+    display: block;
+    animation: slideInDown 0.3s ease-out;
+}
+
+.install-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.install-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.install-text h3 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.install-text p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.install-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.install-actions .btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.install-actions .btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.install-actions .btn-primary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #667eea;
+    border: none;
+}
+
+.install-actions .btn-primary:hover {
+    background: white;
+}
+
+/* PWA模式样式 */
+.pwa-mode .header {
+    padding-top: 44px; /* 为状态栏留出空间 */
+}
+
+.pwa-mode .container {
+    padding-top: 0;
+}
+
+/* 更新通知样式 */
+.update-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: #4CAF50;
+    color: white;
+    padding: 12px;
+    z-index: 10000;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.update-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.update-content .btn {
+    padding: 4px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.update-content .btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.update-content .btn-primary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #4CAF50;
+    border: none;
+}
+
+.update-content .btn-primary:hover {
+    background: white;
+}
+
+/* 权限指南模态框 */
+.permission-guide-modal .modal-content {
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.permission-guide-content {
+    padding: 20px;
+}
+
+.permission-guide-content h3 {
+    color: #333;
+    margin-bottom: 16px;
+    font-size: 18px;
+}
+
+.permission-guide-content .guide-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.permission-guide-content .guide-section h4 {
+    color: #667eea;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.permission-guide-content .guide-section p {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.permission-guide-content .guide-section ol {
+    margin-left: 20px;
+}
+
+.permission-guide-content .guide-section li {
+    margin-bottom: 4px;
+}
+
 /* 动画效果 */
 @keyframes slideInRight {
     from {
@@ -1438,6 +1675,17 @@ body {
     }
     to {
         transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
         opacity: 1;
     }
 }

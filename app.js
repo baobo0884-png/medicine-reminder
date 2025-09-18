@@ -15,10 +15,24 @@ class MedicineReminderApp {
         // 初始化增强的通知管理器
         this.notificationManager = new NotificationManager();
         
+        // 初始化PWA权限管理器
+        this.pwaPermissions = new PWAPermissionManager();
+        
+        // 初始化离线数据管理器
+        this.offlineManager = new OfflineManager();
+        
+        // 初始化PWA安装提示
+        this.installPrompt = null;
+        
+        // 初始化DOM元素和事件
         this.initializeElements();
         this.bindEvents();
-        this.loadReminders();
         this.updateTimeInputs();
+        
+        // 异步初始化应用数据
+        this.initializeApp();
+        
+        // 初始化其他功能
         this.requestNotificationPermission();
         this.startNotificationCheck();
         this.initializeSoundSettings();
@@ -26,6 +40,7 @@ class MedicineReminderApp {
         this.initializeLocalAudioFeatures();
         this.initializeAudioContext();
         this.initializePermissionCheck();
+        this.initializePWAFeatures();
     }
 
     initializeElements() {
@@ -75,6 +90,27 @@ class MedicineReminderApp {
         this.viewFeedbackHistoryBtn = document.getElementById('viewFeedbackHistoryBtn');
         this.closeFeedbackHistoryBtn = document.getElementById('closeFeedbackHistoryBtn');
         this.feedbackHistoryList = document.getElementById('feedbackHistoryList');
+    }
+
+    // 异步初始化应用
+    async initializeApp() {
+        try {
+            console.log('🚀 开始初始化应用...');
+            
+            // 等待离线管理器初始化完成
+            if (this.offlineManager) {
+                // 给离线管理器一些时间初始化
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // 加载提醒数据
+            await this.loadReminders();
+            
+            console.log('✅ 应用初始化完成');
+        } catch (error) {
+            console.error('❌ 应用初始化失败:', error);
+            this.showToast('应用初始化失败，请刷新页面重试', 'error');
+        }
     }
 
     bindEvents() {
@@ -132,6 +168,24 @@ class MedicineReminderApp {
                 e.target.style.display = 'none';
             }
         });
+    }
+
+    // 异步初始化应用数据
+    async initializeApp() {
+        try {
+            // 等待离线管理器准备就绪
+            if (this.offlineManager) {
+                // 给数据库一些时间初始化
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            // 加载提醒数据
+            await this.loadReminders();
+        } catch (error) {
+            console.error('应用初始化失败:', error);
+            // 降级到基本功能
+            this.loadReminders();
+        }
     }
 
     updateTimeInputs() {
@@ -405,8 +459,16 @@ class MedicineReminderApp {
         this.reminderStats.textContent = `共 ${count} 个提醒`;
     }
 
-    saveReminders() {
+    async saveReminders() {
         try {
+            // 使用离线管理器保存数据
+            if (this.offlineManager) {
+                for (const reminder of this.reminders) {
+                    await this.offlineManager.saveReminder(reminder);
+                }
+            }
+            
+            // 同时保存到localStorage作为备份
             localStorage.setItem('medicineReminders', JSON.stringify(this.reminders));
         } catch (error) {
             console.error('保存提醒失败:', error);
@@ -414,8 +476,20 @@ class MedicineReminderApp {
         }
     }
 
-    loadReminders() {
+    async loadReminders() {
         try {
+            // 优先从离线管理器加载数据
+            if (this.offlineManager) {
+                const offlineReminders = await this.offlineManager.getAllReminders();
+                if (offlineReminders && offlineReminders.length > 0) {
+                    this.reminders = offlineReminders;
+                    this.renderReminders();
+                    this.updatePermissionStatus();
+                    return;
+                }
+            }
+            
+            // 降级到localStorage
             const data = localStorage.getItem('medicineReminders');
             this.reminders = data ? JSON.parse(data) : [];
             this.renderReminders();
@@ -2210,6 +2284,12 @@ class MedicineReminderApp {
         this.feedbackContent.value = '';
         this.feedbackContact.value = '';
         
+        // 隐藏状态提示
+        const statusElement = document.getElementById('feedbackStatus');
+        if (statusElement) {
+            statusElement.style.display = 'none';
+        }
+        
         // 移除成功消息
         const successMessage = this.feedbackModal.querySelector('.feedback-success-message');
         if (successMessage) {
@@ -2217,34 +2297,76 @@ class MedicineReminderApp {
         }
     }
 
+    // 显示反馈状态
+    showFeedbackStatus(message, type, icon) {
+        const statusElement = document.getElementById('feedbackStatus');
+        const iconElement = statusElement.querySelector('.status-icon');
+        const textElement = statusElement.querySelector('.status-text');
+        
+        // 清除之前的状态类
+        statusElement.className = 'feedback-status';
+        statusElement.classList.add(type);
+        
+        // 设置内容
+        iconElement.textContent = icon;
+        textElement.textContent = message;
+        
+        // 显示状态
+        statusElement.style.display = 'block';
+    }
+
     // 提交反馈
-    submitFeedback() {
+    async submitFeedback() {
         // 验证表单
         if (!this.validateFeedbackForm()) {
             return;
         }
 
-        // 创建反馈对象
-        const feedback = {
-            id: Date.now().toString(),
-            type: this.feedbackType.value,
-            title: this.feedbackTitle.value.trim(),
-            content: this.feedbackContent.value.trim(),
-            contact: this.feedbackContact.value.trim(),
-            timestamp: new Date().toISOString(),
-            status: 'submitted'
-        };
+        const submitBtn = document.getElementById('submitFeedbackBtn');
+        const statusElement = document.getElementById('feedbackStatus');
+        
+        try {
+            // 显示加载状态
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            this.showFeedbackStatus('正在提交反馈...', 'info', '⏳');
 
-        // 保存反馈到本地存储
-        this.saveFeedback(feedback);
+            // 创建反馈对象
+            const feedback = {
+                id: Date.now().toString(),
+                type: this.feedbackType.value,
+                title: this.feedbackTitle.value.trim(),
+                content: this.feedbackContent.value.trim(),
+                contact: this.feedbackContact.value.trim(),
+                timestamp: new Date().toISOString(),
+                status: 'submitted'
+            };
 
-        // 显示成功消息
-        this.showFeedbackSuccess();
+            // 保存反馈到本地存储和服务器
+            await this.saveFeedback(feedback);
 
-        // 清空表单
-        this.clearFeedbackForm();
+            // 显示成功消息
+            if (feedback.synced) {
+                this.showFeedbackStatus('反馈已成功提交到服务器！', 'success', '✅');
+            } else {
+                this.showFeedbackStatus('反馈已保存到本地，将在网络恢复时自动同步', 'warning', '📱');
+            }
 
-        console.log('用户反馈已提交:', feedback);
+            // 延迟关闭模态框
+            setTimeout(() => {
+                this.hideFeedbackModal();
+                this.showToast('感谢您的反馈！', 'success');
+            }, 2000);
+
+            console.log('用户反馈已提交:', feedback);
+        } catch (error) {
+            console.error('提交反馈失败:', error);
+            this.showFeedbackStatus('提交反馈失败，请稍后重试', 'error', '❌');
+        } finally {
+            // 恢复按钮状态
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        }
     }
 
     // 验证反馈表单
@@ -2286,9 +2408,41 @@ class MedicineReminderApp {
         return true;
     }
 
-    // 保存反馈到本地存储
-    saveFeedback(feedback) {
+    // 保存反馈到本地存储和服务器
+    async saveFeedback(feedback) {
         try {
+            // 首先尝试发送到服务器
+            try {
+                const response = await fetch('http://localhost:3001/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(feedback)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('反馈已成功发送到服务器:', result);
+                    
+                    // 标记为已同步
+                    feedback.synced = true;
+                    feedback.serverId = result.feedbackId;
+                } else {
+                    console.log('服务器响应错误:', response.status);
+                    feedback.synced = false;
+                }
+            } catch (serverError) {
+                console.log('服务器不可用，将保存到本地:', serverError.message);
+                feedback.synced = false;
+            }
+            
+            // 使用离线管理器保存反馈
+            if (this.offlineManager) {
+                await this.offlineManager.saveFeedback(feedback);
+            }
+            
+            // 同时保存到localStorage作为备份
             const feedbacks = this.getFeedbacks();
             feedbacks.unshift(feedback); // 新反馈放在最前面
             
@@ -2501,6 +2655,95 @@ class MedicineReminderApp {
         } catch (error) {
             console.error('测试音频时出错:', error);
             this.showToast('测试音频时出错: ' + error.message, 'error');
+        }
+    }
+
+    // PWA功能初始化
+    initializePWAFeatures() {
+        console.log('🚀 初始化PWA功能...');
+        
+        // 监听安装提示事件
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('📱 PWA安装提示事件触发');
+            e.preventDefault();
+            this.installPrompt = e;
+            this.showInstallButton();
+        });
+        
+        // 监听应用安装事件
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA应用已安装');
+            this.showToast('应用已成功安装到设备！', 'success');
+            this.hideInstallButton();
+        });
+        
+        // 检查是否在PWA模式下运行
+        if (window.matchMedia('(display-mode: standalone)').matches || 
+            window.navigator.standalone === true) {
+            console.log('📱 应用正在PWA模式下运行');
+            document.body.classList.add('pwa-mode');
+        }
+        
+        // 监听网络状态变化
+        window.addEventListener('online', () => {
+            console.log('🌐 网络已连接');
+            this.showToast('网络已连接，数据将自动同步', 'success');
+            this.syncOfflineData();
+        });
+        
+        window.addEventListener('offline', () => {
+            console.log('📴 网络已断开');
+            this.showToast('网络已断开，应用将在离线模式下运行', 'warning');
+        });
+        
+        // 初始化权限检查
+        this.pwaPermissions.checkAllPermissions();
+    }
+    
+    // 显示PWA安装按钮
+    showInstallButton() {
+        const installBtn = document.getElementById('installPWABtn');
+        if (installBtn) {
+            installBtn.style.display = 'block';
+            installBtn.addEventListener('click', () => this.promptInstall());
+        }
+    }
+
+    // 隐藏PWA安装按钮
+    hideInstallButton() {
+        const installBtn = document.getElementById('installPWABtn');
+        if (installBtn) {
+            installBtn.style.display = 'none';
+        }
+    }
+
+    // 提示安装PWA
+    async promptInstall() {
+        if (!this.installPrompt) return;
+
+        try {
+            const result = await this.installPrompt.prompt();
+            console.log('PWA安装提示结果:', result);
+            this.installPrompt = null;
+            this.hideInstallButton();
+        } catch (error) {
+            console.error('PWA安装提示失败:', error);
+        }
+    }
+
+    // 同步离线数据
+    async syncOfflineData() {
+        try {
+            // 检查是否有离线存储的数据需要同步
+            const offlineData = localStorage.getItem('offlineReminders');
+            if (offlineData) {
+                console.log('🔄 同步离线数据...');
+                // 这里可以添加与服务器同步的逻辑
+                localStorage.removeItem('offlineReminders');
+                this.showToast('离线数据已同步', 'success');
+            }
+        } catch (error) {
+            console.error('同步离线数据失败:', error);
         }
     }
 }

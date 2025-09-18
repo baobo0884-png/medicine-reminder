@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "1758193209941qxoh6oj6h",
+    "type": "test",
+    "title": "PWA连接测试",
+    "content": "测试反馈服务器连接功能",
+    "contact": "test@example.com",
+    "userAgent": "",
+    "timestamp": "2025-09-18T11:00:09.941Z",
+    "status": "new",
+    "adminNotes": "",
+    "createdAt": "2025-09-18T11:00:09.941Z"
+  },
+  {
+    "id": "17581923210949mo7cc7je",
+    "type": "bug",
+    "title": "水电费时代发生的发生的",
+    "content": "水电费水电费水电费水电费水电",
+    "contact": "234235345345",
+    "userAgent": "",
+    "timestamp": "2025-09-18T10:45:21.089Z",
+    "status": "new",
+    "adminNotes": "",
+    "createdAt": "2025-09-18T10:45:21.094Z"
+  },
+  {
+    "id": "17581922846953l4zst10e",
+    "type": "bug",
+    "title": "啥的发发围绕",
+    "content": "啊撒旦发生的发1111111111",
+    "contact": "",
+    "userAgent": "",
+    "timestamp": "2025-09-18T10:44:44.691Z",
+    "status": "new",
+    "adminNotes": "",
+    "createdAt": "2025-09-18T10:44:44.695Z"
+  }
+]
