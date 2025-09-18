@@ -31,12 +31,17 @@
                     <p>为了确保您能及时收到用药提醒，请开通以下权限：</p>
                     <div class="permission-list">
                         <div class="permission-item">
-                            <span class="permission-status" id="notificationStatus">❌</span>
-                            <span>通知权限（必需）</span>
+                            <div>
+                                <span class="permission-status" id="notificationStatus">❌</span>
+                                <span>通知权限</span>
+                            </div>
+                            <small id="notificationCompatibility" class="compatibility-info"></small>
                         </div>
                         <div class="permission-item">
-                            <span class="permission-status" id="audioStatus">❌</span>
-                            <span>音频播放权限（必需）</span>
+                            <div>
+                                <span class="permission-status" id="audioStatus">❌</span>
+                                <span>音频播放权限</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -69,6 +74,14 @@
                     <button id="feedbackBtn" class="btn btn-outline">
                         <span class="icon">💬</span>
                         用户反馈
+                    </button>
+                    <button id="testNotificationBtn" class="btn btn-warning">
+                        <span class="icon">🔔</span>
+                        测试通知
+                    </button>
+                    <button id="testAudioBtn" class="btn btn-info">
+                        <span class="icon">🔊</span>
+                        测试音频
                     </button>
                 </div>
             </section>
@@ -458,6 +471,9 @@
         </div>
     </div>
 
+    <!-- 通知兼容性管理器 -->
+    <script src="notification-compatibility.js"></script>
+    <!-- 主应用脚本 -->
     <script src="app.js"></script>
     <script>
         // 注册 Service Worker

@@ -1,0 +1,54 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景圆形 -->
+  <circle cx="256" cy="256" r="256" fill="url(#gradient)"/>
+  
+  <!-- 渐变定义 -->
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="pillGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.9" />
+      <stop offset="100%" style="stop-color:#f8f9fa;stop-opacity:0.8" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 药瓶主体 -->
+  <rect x="180" y="200" width="152" height="220" rx="20" ry="20" fill="url(#pillGradient)" stroke="#e9ecef" stroke-width="3"/>
+  
+  <!-- 药瓶盖 -->
+  <rect x="190" y="160" width="132" height="50" rx="15" ry="15" fill="#495057" stroke="#343a40" stroke-width="2"/>
+  
+  <!-- 药瓶标签 -->
+  <rect x="200" y="240" width="112" height="60" rx="8" ry="8" fill="#e3f2fd" stroke="#2196f3" stroke-width="1"/>
+  
+  <!-- 标签文字线条 -->
+  <line x1="210" y1="255" x2="290" y2="255" stroke="#2196f3" stroke-width="2"/>
+  <line x1="210" y1="270" x2="280" y2="270" stroke="#2196f3" stroke-width="2"/>
+  <line x1="210" y1="285" x2="270" y2="285" stroke="#2196f3" stroke-width="2"/>
+  
+  <!-- 药丸 -->
+  <ellipse cx="230" cy="350" rx="15" ry="8" fill="#ff6b6b" transform="rotate(15 230 350)"/>
+  <ellipse cx="260" cy="340" rx="15" ry="8" fill="#4ecdc4" transform="rotate(-10 260 340)"/>
+  <ellipse cx="280" cy="370" rx="15" ry="8" fill="#45b7d1" transform="rotate(25 280 370)"/>
+  
+  <!-- 提醒铃铛 -->
+  <g transform="translate(320, 120)">
+    <path d="M20 30 C20 20, 30 10, 40 10 C50 10, 60 20, 60 30 L60 50 C65 55, 65 65, 60 70 L20 70 C15 65, 15 55, 20 50 Z" fill="#ffd93d" stroke="#f57c00" stroke-width="2"/>
+    <circle cx="40" cy="75" r="5" fill="#f57c00"/>
+    <!-- 铃铛上的小线条表示声音 -->
+    <path d="M10 25 Q15 20, 10 15" stroke="#ffd93d" stroke-width="2" fill="none"/>
+    <path d="M70 25 Q65 20, 70 15" stroke="#ffd93d" stroke-width="2" fill="none"/>
+    <path d="M5 35 Q12 30, 5 25" stroke="#ffd93d" stroke-width="2" fill="none"/>
+    <path d="M75 35 Q68 30, 75 25" stroke="#ffd93d" stroke-width="2" fill="none"/>
+  </g>
+  
+  <!-- 时钟指针 -->
+  <g transform="translate(150, 120)">
+    <circle cx="25" cy="25" r="20" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+    <line x1="25" y1="25" x2="25" y2="15" stroke="#495057" stroke-width="3"/>
+    <line x1="25" y1="25" x2="32" y2="25" stroke="#495057" stroke-width="2"/>
+    <circle cx="25" cy="25" r="2" fill="#495057"/>
+  </g>
+</svg>

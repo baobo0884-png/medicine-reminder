@@ -54,6 +54,7 @@ class MedicineReminderApp {
         // 工具栏按钮事件
         document.getElementById('addMedicineBtn').addEventListener('click', () => this.showAddForm());
         document.getElementById('batchSetTimeBtn').addEventListener('click', () => this.showBatchTimeModal());
+        document.getElementById('feedbackBtn').addEventListener('click', () => this.showFeedbackModal());
         document.getElementById('cancelAddBtn').addEventListener('click', () => this.hideAddForm());
         
         // 模态框事件
@@ -1411,6 +1412,125 @@ class MedicineReminderApp {
         } catch (error) {
             console.error('播放音效失败:', error);
             this.showToast('播放音效失败', 'error');
+        }
+    }
+
+    // 反馈功能方法
+    showFeedbackModal() {
+        const feedbackModal = document.getElementById('feedbackModal');
+        if (feedbackModal) {
+            feedbackModal.classList.add('show');
+            
+            // 绑定提交按钮事件（如果还没绑定）
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+            const cancelBtn = document.getElementById('cancelFeedbackBtn');
+            
+            if (submitBtn && !submitBtn.hasAttribute('data-bound')) {
+                submitBtn.addEventListener('click', () => this.submitFeedback());
+                submitBtn.setAttribute('data-bound', 'true');
+            }
+            
+            if (cancelBtn && !cancelBtn.hasAttribute('data-bound')) {
+                cancelBtn.addEventListener('click', () => this.hideFeedbackModal());
+                cancelBtn.setAttribute('data-bound', 'true');
+            }
+        }
+    }
+
+    hideFeedbackModal() {
+        const feedbackModal = document.getElementById('feedbackModal');
+        if (feedbackModal) {
+            feedbackModal.classList.remove('show');
+            // 清空表单
+            const form = feedbackModal.querySelector('form');
+            if (form) {
+                form.reset();
+            }
+        }
+    }
+
+    async submitFeedback() {
+        const feedbackType = document.getElementById('feedbackType')?.value;
+        const feedbackContent = document.getElementById('feedbackContent')?.value;
+        const contactInfo = document.getElementById('contactInfo')?.value;
+
+        if (!feedbackContent || feedbackContent.trim() === '') {
+            this.showToast('请填写反馈内容', 'error');
+            return;
+        }
+
+        const feedbackData = {
+            type: feedbackType || 'general',
+            content: feedbackContent.trim(),
+            contact: contactInfo?.trim() || '',
+            timestamp: new Date().toISOString(),
+            userAgent: navigator.userAgent,
+            url: window.location.href
+        };
+
+        try {
+            // 发送到后台服务器
+            const response = await fetch('http://localhost:3001/api/feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(feedbackData)
+            });
+
+            if (response.ok) {
+                this.showToast('反馈提交成功，感谢您的建议！', 'success');
+                this.hideFeedbackModal();
+            } else {
+                throw new Error('服务器响应错误');
+            }
+        } catch (error) {
+            console.error('提交反馈失败:', error);
+            // 如果后台服务器不可用，保存到本地存储
+            this.saveFeedbackLocally(feedbackData);
+            this.showToast('反馈已保存到本地，将在服务器可用时同步', 'warning');
+            this.hideFeedbackModal();
+        }
+    }
+
+    saveFeedbackLocally(feedbackData) {
+        try {
+            const localFeedbacks = JSON.parse(localStorage.getItem('localFeedbacks') || '[]');
+            localFeedbacks.push(feedbackData);
+            localStorage.setItem('localFeedbacks', JSON.stringify(localFeedbacks));
+        } catch (error) {
+            console.error('保存本地反馈失败:', error);
+        }
+    }
+
+    // 尝试同步本地反馈到服务器
+    async syncLocalFeedbacks() {
+        try {
+            const localFeedbacks = JSON.parse(localStorage.getItem('localFeedbacks') || '[]');
+            if (localFeedbacks.length === 0) return;
+
+            for (const feedback of localFeedbacks) {
+                try {
+                    const response = await fetch('http://localhost:3001/api/feedback', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(feedback)
+                    });
+
+                    if (response.ok) {
+                        // 同步成功，从本地删除
+                        const updatedFeedbacks = localFeedbacks.filter(f => f.timestamp !== feedback.timestamp);
+                        localStorage.setItem('localFeedbacks', JSON.stringify(updatedFeedbacks));
+                    }
+                } catch (error) {
+                    console.error('同步反馈失败:', error);
+                    break; // 如果一个失败，停止同步其他的
+                }
+            }
+        } catch (error) {
+            console.error('同步本地反馈失败:', error);
         }
     }
 }

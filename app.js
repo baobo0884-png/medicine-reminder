@@ -12,6 +12,9 @@ class MedicineReminderApp {
         this.audioContext = null;
         this.audioInitialized = false;
         
+        // 初始化增强的通知管理器
+        this.notificationManager = new NotificationManager();
+        
         this.initializeElements();
         this.bindEvents();
         this.loadReminders();
@@ -85,6 +88,8 @@ class MedicineReminderApp {
         document.getElementById('batchSetTimeBtn').addEventListener('click', () => this.showBatchTimeModal());
         document.getElementById('cancelAddBtn').addEventListener('click', () => this.hideAddForm());
         this.feedbackBtn.addEventListener('click', () => this.showFeedbackModal());
+        document.getElementById('testNotificationBtn').addEventListener('click', () => this.testNotification());
+        document.getElementById('testAudioBtn').addEventListener('click', () => this.testAudio());
         
         // 模态框事件
         this.cancelAddBtn.addEventListener('click', () => this.hideConfirmModal());
@@ -414,6 +419,9 @@ class MedicineReminderApp {
             const data = localStorage.getItem('medicineReminders');
             this.reminders = data ? JSON.parse(data) : [];
             this.renderReminders();
+            
+            // 检查并显示通知兼容性信息
+            this.updatePermissionStatus();
         } catch (error) {
             console.error('加载提醒失败:', error);
             this.reminders = [];
@@ -422,32 +430,28 @@ class MedicineReminderApp {
     }
 
     async requestNotificationPermission() {
-        if (!('Notification' in window)) {
-            this.showToast('您的浏览器不支持通知功能', 'error');
-            return;
-        }
+        const result = await this.notificationManager.requestPermission();
         
-        // 如果已经授予权限，直接返回
-        if (Notification.permission === 'granted') {
-            return;
-        }
-        
-        // 如果被拒绝过，显示更友好的提示
-        if (Notification.permission === 'denied') {
-            const shouldRetry = confirm('您之前拒绝了通知权限，这将导致无法收到服药提醒。\n\n是否前往浏览器设置重新开启权限？');
-            if (shouldRetry) {
-                this.showToast('请在浏览器设置中开启通知权限后刷新页面', 'info');
+        if (result.success) {
+            this.showToast(result.message, 'success');
+        } else {
+            // 显示错误信息和可用的替代方案
+            let message = result.message;
+            if (result.alternatives && result.alternatives.length > 0) {
+                const altText = result.alternatives.map(alt => alt.description).join('、');
+                message += `\n\n可用的提醒方式：${altText}`;
             }
-            return;
+            
+            this.showToast(message, 'warning');
+            
+            // 如果有浏览器设置说明，显示详细指导
+            if (result.instructions) {
+                this.showNotificationInstructions(result.instructions);
+            }
         }
         
-        // 首次请求或未决定时
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-            this.showToast('通知权限已开启，您将收到服药提醒', 'success');
-        } else if (permission === 'denied') {
-            this.showToast('您已拒绝通知权限，将无法收到服药提醒', 'error');
-        }
+        // 更新权限状态显示
+        this.updatePermissionStatus();
     }
     
     // 添加主动请求通知权限的按钮方法
@@ -455,11 +459,171 @@ class MedicineReminderApp {
         this.requestNotificationPermission();
     }
 
+    // 显示通知设置说明
+    showNotificationInstructions(instructions) {
+        const modal = document.createElement('div');
+        modal.className = 'notification-instructions-modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🔔 开启通知权限</h3>
+                    <button class="close-btn" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>为了确保您不会错过服药提醒，请按以下步骤开启通知权限：</p>
+                    <div class="browser-info">
+                        <strong>${instructions.browser} 浏览器设置步骤：</strong>
+                        <ol>
+                            ${instructions.steps.map(step => `<li>${step}</li>`).join('')}
+                        </ol>
+                    </div>
+                    <div class="alternative-methods">
+                        <p><strong>其他提醒方式：</strong></p>
+                        <p>即使没有桌面通知，我们仍会通过以下方式提醒您：</p>
+                        <ul>
+                            <li>📱 页面内弹出提醒</li>
+                            <li>📳 设备震动（移动设备）</li>
+                            <li>🔊 声音提醒</li>
+                            <li>💫 标题栏闪烁</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="this.parentElement.parentElement.parentElement.remove()">我知道了</button>
+                </div>
+            </div>
+        `;
+
+        // 添加样式
+        if (!document.getElementById('notification-instructions-styles')) {
+            const styles = document.createElement('style');
+            styles.id = 'notification-instructions-styles';
+            styles.textContent = `
+                .notification-instructions-modal {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 999999;
+                }
+                .notification-instructions-modal .modal-content {
+                    background: white;
+                    border-radius: 10px;
+                    max-width: 500px;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                }
+                .notification-instructions-modal .modal-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 20px;
+                    border-bottom: 1px solid #eee;
+                }
+                .notification-instructions-modal .modal-body {
+                    padding: 20px;
+                }
+                .notification-instructions-modal .modal-footer {
+                    padding: 20px;
+                    border-top: 1px solid #eee;
+                    text-align: right;
+                }
+                .notification-instructions-modal .browser-info {
+                    background: #f8f9fa;
+                    padding: 15px;
+                    border-radius: 5px;
+                    margin: 15px 0;
+                }
+                .notification-instructions-modal .alternative-methods {
+                    background: #e8f5e8;
+                    padding: 15px;
+                    border-radius: 5px;
+                    margin: 15px 0;
+                }
+                .notification-instructions-modal ol, .notification-instructions-modal ul {
+                    margin: 10px 0;
+                    padding-left: 20px;
+                }
+                .notification-instructions-modal .close-btn {
+                    background: none;
+                    border: none;
+                    font-size: 24px;
+                    cursor: pointer;
+                    color: #666;
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+
+        document.body.appendChild(modal);
+    }
+
+    // 更新权限状态显示
+    updatePermissionStatus() {
+        const report = this.notificationManager.getCompatibilityReport();
+        
+        // 更新通知状态指示器
+        if (this.notificationStatus) {
+            if (report.permission === 'granted') {
+                this.notificationStatus.textContent = '✅';
+                this.notificationStatus.title = '通知权限已授予';
+            } else if (report.permission === 'denied') {
+                this.notificationStatus.textContent = '❌';
+                this.notificationStatus.title = '通知权限被拒绝';
+            } else if (report.permission === 'not-supported') {
+                this.notificationStatus.textContent = '⚠️';
+                this.notificationStatus.title = '浏览器不支持通知';
+            } else {
+                this.notificationStatus.textContent = '❓';
+                this.notificationStatus.title = '通知权限未设置';
+            }
+        }
+
+        // 更新兼容性信息显示
+        const compatibilityElement = document.getElementById('notificationCompatibility');
+        if (compatibilityElement) {
+            let compatibilityText = '';
+            
+            if (report.webNotificationSupported) {
+                if (report.permission === 'granted') {
+                    compatibilityText = '✅ 浏览器通知已启用';
+                } else if (report.permission === 'denied') {
+                    compatibilityText = '❌ 浏览器通知被禁用';
+                } else {
+                    compatibilityText = '❓ 浏览器通知需要授权';
+                }
+            } else {
+                compatibilityText = '⚠️ 浏览器不支持通知';
+            }
+            
+            // 添加可用的替代方案信息
+            const alternatives = [];
+            if (report.vibrationSupported) alternatives.push('震动');
+            if (report.audioSupported) alternatives.push('音频');
+            if (report.titleBlinkSupported) alternatives.push('标题闪烁');
+            
+            if (alternatives.length > 0) {
+                compatibilityText += ` | 可用：${alternatives.join('、')}`;
+            }
+            
+            compatibilityElement.textContent = compatibilityText;
+        }
+
+        // 在控制台输出兼容性报告
+        console.log('📊 通知兼容性报告:', report);
+    }
+
     startNotificationCheck() {
-        // 每分钟检查一次（生产环境推荐）
+        // 每10秒检查一次（提高及时性）
         setInterval(() => {
             this.checkNotifications();
-        }, 60000);
+        }, 10000);
         
         // 立即检查一次
         this.checkNotifications();
@@ -474,7 +638,219 @@ class MedicineReminderApp {
             } catch (error) {
                 console.error('通知检查出错:', error);
             }
-        }, 60000);
+        }, 10000);
+    }
+
+    // 检查音频权限状态
+    checkAudioPermissions() {
+        console.log('🔊 音频权限检查:');
+        
+        // 检查用户交互状态
+        const hasUserInteracted = this.hasUserInteracted || false;
+        console.log('👆 用户交互状态:', hasUserInteracted ? '已交互' : '未交互');
+        
+        // 检查AudioContext状态
+        if (window.AudioContext || window.webkitAudioContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            const testContext = new AudioContextClass();
+            console.log('🎵 AudioContext状态:', testContext.state);
+            testContext.close();
+        }
+        
+        // 检查HTML5 Audio权限
+        try {
+            const testAudio = new Audio();
+            testAudio.volume = 0.1;
+            console.log('🎶 HTML5 Audio可用:', testAudio ? '是' : '否');
+        } catch (error) {
+            console.log('❌ HTML5 Audio错误:', error.message);
+        }
+    }
+
+    // 请求用户交互以激活音频权限
+    requestUserInteraction(reminder) {
+        console.log('🔔 请求用户交互以激活音频权限');
+        
+        // 添加动画样式
+        if (!document.getElementById('modal-animation-styles')) {
+            const animationStyles = document.createElement('style');
+            animationStyles.id = 'modal-animation-styles';
+            animationStyles.textContent = `
+                @keyframes modalPulse {
+                    0%, 100% { transform: scale(1.05); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+                    50% { transform: scale(1.08); box-shadow: 0 25px 80px rgba(102, 126, 234, 0.4); }
+                }
+                @keyframes modalSlideIn {
+                    from { opacity: 0; transform: scale(0.8) translateY(-50px); }
+                    to { opacity: 1; transform: scale(1.05) translateY(0); }
+                }
+            `;
+            document.head.appendChild(animationStyles);
+        }
+        
+        // 创建交互式提醒弹窗
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999999;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            pointer-events: auto;
+        `;
+        
+        const content = document.createElement('div');
+        content.style.cssText = `
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transform: scale(1.05);
+            animation: modalPulse 2s infinite;
+            border: 3px solid #667eea;
+        `;
+        
+        content.innerHTML = `
+            <div style="font-size: 48px; margin-bottom: 20px;">💊</div>
+            <h2 style="margin: 0 0 15px 0; color: #333;">药点提醒</h2>
+            <p style="margin: 0 0 20px 0; color: #666; line-height: 1.5;">
+                现在是 ${reminder.currentTime}，该服用 <strong>${reminder.medicineName}</strong> 了！<br>
+                剂量：${reminder.dosage} ${reminder.unit}
+            </p>
+            <button id="activateAudio" style="
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 16px;
+                cursor: pointer;
+                margin-right: 10px;
+            ">🔊 激活提醒音并确认</button>
+            <button id="skipAudio" style="
+                background: #6c757d;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 16px;
+                cursor: pointer;
+            ">静音确认</button>
+        `;
+        
+        modal.appendChild(content);
+        document.body.appendChild(modal);
+        
+        // 强制聚焦和滚动到顶部，确保弹窗可见
+        window.scrollTo(0, 0);
+        modal.focus();
+        
+        // 确保弹窗在最前面
+        modal.style.zIndex = '999999';
+        
+        // 添加键盘事件监听，防止用户意外关闭
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        
+        // 清理函数
+        const cleanup = () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+        
+        // 直接在弹窗内部查找按钮元素并绑定事件
+        const activateBtn = content.querySelector('#activateAudio');
+        const skipBtn = content.querySelector('#skipAudio');
+        
+        console.log('🔍 按钮元素查找结果:', {
+            activateBtn: activateBtn,
+            skipBtn: skipBtn,
+            contentHTML: content.innerHTML.substring(0, 200) + '...'
+        });
+        
+        if (activateBtn) {
+            console.log('🔗 绑定激活音频按钮事件');
+            
+            const activateHandler = async (event) => {
+                try {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    console.log('🔊 用户点击激活音频按钮');
+                    
+                    // 激活用户交互状态
+                    this.hasUserInteracted = true;
+                    
+                    // 立即播放测试音频以激活权限
+                    await this.notificationManager.playAudioNotification();
+                    
+                    console.log('✅ 音频权限已激活');
+                    
+                    // 清理事件监听器
+                    cleanup();
+                    
+                    // 移除弹窗
+                    if (document.body.contains(modal)) {
+                        document.body.removeChild(modal);
+                    }
+                    
+                    // 直接发送通知（跳过交互检查，因为已经激活）
+                    this.sendNotificationDirect(reminder);
+                    
+                } catch (error) {
+                    console.error('❌ 音频激活失败:', error);
+                    cleanup();
+                    if (document.body.contains(modal)) {
+                        document.body.removeChild(modal);
+                    }
+                    this.markAsTaken(reminder);
+                }
+            };
+            
+            // 使用多种方式绑定事件，确保至少一种有效
+            activateBtn.onclick = activateHandler;
+            activateBtn.addEventListener('click', activateHandler);
+            activateBtn.addEventListener('touchstart', activateHandler);
+            
+        } else {
+            console.error('❌ 找不到激活音频按钮元素');
+        }
+        
+        if (skipBtn) {
+            console.log('🔗 绑定静音确认按钮事件');
+            
+            const skipHandler = (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                console.log('🔇 用户点击静音确认按钮');
+                cleanup();
+                if (document.body.contains(modal)) {
+                    document.body.removeChild(modal);
+                }
+                this.markAsTaken(reminder);
+            };
+            
+            // 使用多种方式绑定事件，确保至少一种有效
+            skipBtn.onclick = skipHandler;
+            skipBtn.addEventListener('click', skipHandler);
+            skipBtn.addEventListener('touchstart', skipHandler);
+            
+        } else {
+            console.error('❌ 找不到静音确认按钮元素');
+        }
     }
 
     checkNotifications() {
@@ -496,6 +872,11 @@ class MedicineReminderApp {
                 console.log('❌ 通知权限未授予，当前状态:', Notification.permission);
             }
             return;
+        }
+        
+        // 检查音频权限状态
+        if (shouldLog) {
+            this.checkAudioPermissions();
         }
         
         const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
@@ -543,51 +924,63 @@ class MedicineReminderApp {
         }
     }
 
-    sendNotification(reminder) {
+    async sendNotification(reminder) {
         console.log('🔔 发送通知:', reminder.medicineName);
+        
+        // 检查用户交互状态，如果没有交互则先请求交互
+        if (!this.hasUserInteracted) {
+            console.log('⚠️ 检测到用户未交互，需要激活音频权限');
+            this.requestUserInteraction(reminder);
+            return;
+        }
+        
+        // 调用直接发送方法
+        return this.sendNotificationDirect(reminder);
+    }
+
+    async sendNotificationDirect(reminder) {
+        console.log('🔔 直接发送通知:', reminder.medicineName);
         
         // 添加视觉反馈
         this.showNotificationBadge(reminder);
         
-        // 尝试播放提示音
-        try {
-            if (this.audioInitialized) {
-                this.playNotificationSound();
-                console.log('🔊 提示音播放成功');
-            } else {
-                console.log('🔇 音频未激活，仅显示视觉通知');
-            }
-        } catch (error) {
-            console.error('🔊 提示音播放失败:', error);
-        }
-        
-        let notification = null;
-        try {
-            notification = new Notification('药点提醒', {
-                body: `该服用 ${reminder.medicineName} 了\n剂量：${reminder.dosage} ${reminder.unit}`,
-                icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxNiIgeT0iMTYiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xNy41IDEyYzAtLjgzLS42Ny0xLjUtMS41LTEuNXMtMS41LjY3LTEuNSAxLjUuNjcgMS41IDEuNSAxLjUgMS41LS42NyAxLjUtMS41ek0xNiA2SDhWNGMwLTEuMTEuODktMiAyLTJoNGMxLjExIDAgMiAuODkgMiAydjJ6bTQgMmgtMnYtLjVjMC0xLjM4LTEuMTItMi41LTIuNS0yLjVoLTdjLTEuMzggMC0yLjUgMS4xMi0yLjUgMi41VjhoLTJjLTEuMTEgMC0yIC44OS0yIDJ2MTBjMCAxLjExLjg5IDIgMiAyaDE2YzEuMTEgMCAyLS44OSAyLTJWMTBjMC0xLjExLS44OS0yLTItMnoiLz4KPC9zdmc+Cjwvc3ZnPgo=',
-                tag: `reminder-${reminder.id}`,
-                requireInteraction: true,
-                silent: false
-            });
-            console.log('✅ 通知创建成功');
-            
-            // 点击通知时的处理
-            notification.onclick = () => {
+        // 使用增强的通知管理器发送通知
+        const notificationOptions = {
+            body: `该服用 ${reminder.medicineName} 了\n剂量：${reminder.dosage} ${reminder.unit}`,
+            icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxNiIgeT0iMTYiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xNy41IDEyYzAtLjgzLS42Ny0xLjUtMS41LTEuNXMtMS41LjY3LTEuNSAxLjUuNjcgMS41IDEuNSAxLjUgMS41LS42NyAxLjUtMS41ek0xNiA2SDhWNGMwLTEuMTEuODktMiAyLTJoNGMxLjExIDAgMiAuODkgMiAydjJ6bTQgMmgtMnYtLjVjMC0xLjM4LTEuMTItMi41LTIuNS0yLjVoLTdjLTEuMzggMC0yLjUgMS4xMi0yLjUgMi41VjhoLTJjLTEuMTEgMC0yIC44OS0yIDJ2MTBjMCAxLjExLjg5IDIgMiAyaDE2YzEuMTEgMCAyLS44OSAyLTJWMTBjMC0xLjExLS44OS0yLTItMnoiLz4KPC9zdmc+Cjwvc3ZnPgo=',
+            tag: `reminder-${reminder.id}`,
+            requireInteraction: true,
+            duration: 10000,
+            onclick: () => {
                 window.focus();
                 this.showReminderModal(reminder);
-                notification.close();
-            };
-            
-            // 10秒后自动关闭通知
-            setTimeout(() => {
-                if (notification) {
-                    notification.close();
-                }
-            }, 10000);
-            
+            }
+        };
+        
+        try {
+            // 同时发送通知和播放音频
+            const [notificationSuccess, audioSuccess] = await Promise.allSettled([
+                this.notificationManager.sendNotification('💊 药点提醒', notificationOptions),
+                this.notificationManager.playAudioNotification('💊 药点提醒', notificationOptions)
+            ]);
+
+            console.log('📢 通知发送结果:', notificationSuccess.status === 'fulfilled' ? notificationSuccess.value : notificationSuccess.reason);
+            console.log('🔊 音频播放结果:', audioSuccess.status === 'fulfilled' ? audioSuccess.value : audioSuccess.reason);
+
+            const hasNotification = notificationSuccess.status === 'fulfilled' && notificationSuccess.value;
+            const hasAudio = audioSuccess.status === 'fulfilled' && audioSuccess.value;
+
+            if (hasNotification || hasAudio) {
+                console.log('✅ 提醒发送成功 (通知:', hasNotification, ', 音频:', hasAudio, ')');
+            } else {
+                console.log('⚠️ 通知和音频都失败，使用降级提醒');
+                // 降级到基础提醒
+                this.showToast(`该服用 ${reminder.medicineName} 了！剂量：${reminder.dosage} ${reminder.unit}`, 'info');
+            }
         } catch (error) {
-            console.error('❌ 创建通知失败:', error);
+            console.error('发送通知时出错:', error);
+            // 降级到基础提醒
+            this.showToast(`该服用 ${reminder.medicineName} 了！剂量：${reminder.dosage} ${reminder.unit}`, 'info');
         }
     }
 
@@ -2020,6 +2413,95 @@ class MedicineReminderApp {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // 测试通知功能
+    async testNotification() {
+        console.log('🧪 开始测试通知功能...');
+        
+        // 创建测试提醒对象
+        const testReminder = {
+            id: 'test-' + Date.now(),
+            medicineName: '测试药品',
+            dosage: '1',
+            unit: '片',
+            frequency: 1,
+            times: ['12:00']
+        };
+
+        try {
+            // 显示测试开始提示
+            this.showToast('开始测试通知功能...', 'info');
+            
+            // 测试通知管理器
+            const notificationOptions = {
+                body: `这是一个测试通知\n剂量：${testReminder.dosage} ${testReminder.unit}`,
+                icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzIiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxNiIgeT0iMTYiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xNy41IDEyYzAtLjgzLS42Ny0xLjUtMS41LTEuNXMtMS41LjY3LTEuNSAxLjUuNjcgMS41IDEuNSAxLjUgMS41LS42NyAxLjUtMS41ek0xNiA2SDhWNGMwLTEuMTEuODktMiAyLTJoNGMxLjExIDAgMiAuODkgMiAydjJ6bTQgMmgtMnYtLjVjMC0xLjM4LTEuMTItMi41LTIuNS0yLjVoLTdjLTEuMzggMC0yLjUgMS4xMi0yLjUgMi41VjhoLTJjLTEuMTEgMC0yIC44OS0yIDJ2MTBjMCAxLjExLjg5IDIgMiAyaDE2YzEuMTEgMCAyLS44OSAyLTJWMTBjMC0xLjExLS44OS0yLTItMnoiLz4KPC9zdmc+Cjwvc3ZnPgo=',
+                tag: `test-reminder`,
+                requireInteraction: true,
+                duration: 5000
+            };
+            
+            console.log('📋 通知管理器状态:', this.notificationManager.getCompatibilityReport());
+            
+            const success = await this.notificationManager.sendNotification('🧪 测试通知', notificationOptions);
+            
+            if (success) {
+                console.log('✅ 测试通知发送成功');
+                this.showToast('测试通知发送成功！', 'success');
+            } else {
+                console.log('❌ 测试通知发送失败');
+                this.showToast('测试通知发送失败，请检查浏览器设置', 'error');
+            }
+            
+        } catch (error) {
+            console.error('测试通知时出错:', error);
+            this.showToast('测试通知时出错: ' + error.message, 'error');
+        }
+    }
+
+    // 测试音频功能
+    async testAudio() {
+        console.log('🔊 开始测试音频功能...');
+        
+        try {
+            // 显示测试开始提示
+            this.showToast('开始测试音频播放...', 'info');
+            
+            // 检查音频上下文状态
+            if (window.AudioContext || window.webkitAudioContext) {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                console.log('🎵 音频上下文状态:', audioContext.state);
+                
+                if (audioContext.state === 'suspended') {
+                    console.log('🎵 尝试恢复音频上下文...');
+                    await audioContext.resume();
+                    console.log('🎵 音频上下文状态 (恢复后):', audioContext.state);
+                }
+            }
+            
+            // 测试音频播放
+            const success = await this.notificationManager.playAudioNotification('测试音频', {});
+            
+            if (success) {
+                console.log('✅ 音频测试成功');
+                this.showToast('音频播放成功！如果没有听到声音，请检查设备音量和浏览器设置', 'success');
+            } else {
+                console.log('❌ 音频测试失败');
+                this.showToast('音频播放失败，可能是浏览器限制或设备问题', 'error');
+                
+                // 提供详细的诊断信息
+                const report = this.notificationManager.getCompatibilityReport();
+                console.log('📋 兼容性报告:', report);
+                
+                // 显示可能的解决方案
+                this.showToast('请尝试：1) 检查设备音量 2) 允许浏览器播放音频 3) 点击页面后再试', 'info');
+            }
+            
+        } catch (error) {
+            console.error('测试音频时出错:', error);
+            this.showToast('测试音频时出错: ' + error.message, 'error');
+        }
     }
 }
 
